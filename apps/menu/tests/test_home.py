@@ -1,0 +1,51 @@
+from django.test import TestCase
+
+
+class HomePageTests(TestCase):
+    def test_home_shows_the_menu_and_an_empty_order(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertIn("Good food,", body)
+        self.assertIn("good mood.", body)
+        self.assertIn("No table detected", body)
+        self.assertIn("Scan your table", body)
+        self.assertIn("All items", body)
+        self.assertIn("Drinks", body)
+        self.assertIn("BESTSELLER", body)
+        self.assertIn("$14.00", body)
+        self.assertIn("$13.50", body)
+        self.assertIn("$4.75", body)
+        self.assertIn("Smashed avocado, poached eggs, chili flakes &amp; sourdough.", body)
+        self.assertIn("Open your order, 0 items", body)
+        self.assertIn("Ordering unavailable", body)
+        self.assertIn("menu/cafe-table.png", body)
+        self.assertNotIn("restora-orpin.vercel.app", body)
+        for name in (
+            "Avocado Toast",
+            "Berry Pancakes",
+            "Breakfast Bun",
+            "Cafe Latte",
+            "Flat White",
+            "Maple Pancakes",
+            "Chicken Avocado Sandwich",
+            "Mediterranean Grain Bowl",
+            "Tomato Mozzarella Panini",
+            "Chicken Caesar Salad",
+            "Mushroom Swiss Burger",
+            "Salmon Grain Bowl",
+            "Roasted Vegetable Wrap",
+            "Tomato Soup &amp; Grilled Cheese",
+            "Pesto Pasta",
+            "Falafel Salad",
+        ):
+            self.assertIn(name, body)
+
+    def test_table_query_does_not_start_a_session(self):
+        response = self.client.get("/?table=12")
+        body = response.content.decode()
+
+        self.assertIn("No table detected", body)
+        self.assertNotIn("You're at table", body)
+        self.assertNotIn("Ordering for table", body)
