@@ -42,10 +42,11 @@ class HomePageTests(TestCase):
         ):
             self.assertIn(name, body)
 
-    def test_table_query_does_not_start_a_session(self):
+    def test_a_ready_table_can_place_an_order(self):
         response = self.client.get("/?table=12")
         body = response.content.decode()
 
-        self.assertIn("No table detected", body)
-        self.assertNotIn("You're at table", body)
-        self.assertNotIn("Ordering for table", body)
+        self.assertIn("You're at table 12", body)
+        self.assertIn("Ordering for table 12", body)
+        self.assertIn("Place order", body)
+        self.assertNotIn("No table detected", body)

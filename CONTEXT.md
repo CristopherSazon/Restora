@@ -1,6 +1,6 @@
 # Restora
 
-Restora is a cafe menu a guest browses on the home page. This context covers that menu and the guest's current order. A table session is not part of this slice.
+Restora is a cafe menu a guest browses on the home page. This context covers that menu, the guest's current order, and a placed order for a table.
 
 ## Language
 
@@ -17,7 +17,7 @@ A grouping of menu items used to filter the menu. The set is Breakfast, Lunch, C
 _Avoid_: Tag, collection, section
 
 **Order**:
-The menu items a guest has selected during this visit to the home page. Each menu item appears on at most one line, with a quantity. The guest raises or lowers that quantity by one; at zero the line is no longer shown. The order exists only in the browser, is discarded on refresh, and is not sent to the kitchen.
+The menu items a guest has selected. On the home page, each menu item appears on at most one line and the selection stays in the browser until the guest places it. A placed order is saved for one table, with a status of received, preparing, ready, completed, or cancelled.
 _Avoid_: Cart, basket, ticket
 
 **Table**:
@@ -30,17 +30,19 @@ _Avoid_: Session, check
 - A **Category** has zero or more **Menu items**.
 - A **Guest** has at most one **Order** at a time.
 - An **Order** is made of **Menu items**. A line is shown only while its quantity is at least 1.
-- An **Order** on the home page is not attached to a **Table**.
+- A placed **Order** belongs to exactly one **Table**.
+- A **Table** knows its submitted **Order** after the first one is placed, and while that order is received, preparing, or ready.
+- Placing an **Order** sets that **Table** to order placed.
 - A **Table** has exactly one status at a time.
 
 ## Example dialogue
 
 > **Dev:** "When a **Guest** adds the same **Menu item** again, do we start a second **Order**?"
-> **Domain expert:** "No. There is one **Order**, and that item's quantity goes up. Refresh the page and the **Order** is gone. Nothing is sent to the kitchen. A **Table** is separate: its status is ready, occupied, order placed, ready for payment, or paid."
+> **Domain expert:** "No. There is one **Order**, and that item's quantity goes up. Until the guest places it, refresh clears the selection. Placing saves the **Order** for that **Table** and sets the table to order placed. The kitchen is not notified."
 
 ## Flagged ambiguities
 
 - "All items" is the unfiltered menu, not a **Category**.
 - "Cart" was used for the order panel. Resolved: the thing is an **Order**.
-- The home page mentions a **Table** and a demo link. Resolved: the banner stays, and that page does not change a table's status. The status itself is ready, occupied, order placed, ready for payment, or paid.
+- The home page mentions a **Table**. Resolved: a real table number shows that table. Placing an **Order** sets it to order placed. A missing or unknown table leaves ordering unavailable.
 - Drinks is a **Category** with no **Menu items** in the current menu.

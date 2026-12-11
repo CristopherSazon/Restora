@@ -11,8 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'menu/home.css' %}">
+  <link rel="stylesheet" href="{% static 'orders/order.css' %}">
 </head>
-<body>
+<body{% if table %} data-table="{{ table.number }}"{% endif %}>
   <div class="page" id="top">
     <header class="site-header">
       <div class="header-bar">
@@ -37,10 +38,25 @@
     <main class="wrap">
       <div class="table-banner" role="status">
         <div>
-          <p class="banner-title">No table detected</p>
-          <p class="banner-copy">Scan your table’s QR code.</p>
+          {% if table %}
+            <p class="banner-title">You're at table {{ table.number }}</p>
+            {% if submitted_order %}
+              <p class="banner-copy">Order #{{ submitted_order.public_number }} · {{ submitted_order.get_status_display }}</p>
+            {% elif can_place %}
+              <p class="banner-copy">Make yourself at home.</p>
+            {% else %}
+              <p class="banner-copy">This table is {{ table.get_status_display|lower }}.</p>
+            {% endif %}
+          {% else %}
+            <p class="banner-title">No table detected</p>
+            <p class="banner-copy">Scan your table’s QR code.</p>
+          {% endif %}
         </div>
-        <a class="demo-link" href="?table=12">Try demo</a>
+        {% if submitted_order %}
+          <a class="demo-link" href="{% url 'order' submitted_order.id %}">View order</a>
+        {% elif not table %}
+          <a class="demo-link" href="?table=12">Try demo</a>
+        {% endif %}
       </div>
 
       <section class="hero">
@@ -87,7 +103,7 @@
 
         <div class="menu-grid" role="region" aria-label="All items menu items" tabindex="0">
           {% for item in items %}
-            <article class="card" data-name="{{ item.name }}" data-price="{{ item.price }}" data-category="{{ item.category }}" data-photo="{% static item.photo %}">
+            <article class="card" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-category="{{ item.category }}" data-photo="{% static item.photo %}">
               <div class="card-photo">
                 <img src="{% static item.photo %}" alt="{{ item.name }}">
                 {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
@@ -144,7 +160,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <p class="order-status">Preview mode · No table selected</p>
+      <p class="order-status">{% if table %}Ordering for table {{ table.number }}{% else %}Preview mode · No table selected{% endif %}</p>
       <div class="order-body" id="order-body">
         <div class="order-empty" id="order-empty">
           <p class="empty-title">Your order is empty</p>
@@ -155,8 +171,17 @@
       </div>
       <div class="order-foot" id="order-foot" hidden>
         <div class="subtotal"><span>Subtotal</span><span id="order-subtotal">$0.00</span></div>
-        <p class="order-note">This is a sample menu. Online ordering is not connected yet, so no order will be sent to the kitchen.</p>
-        <button class="unavailable" type="button" disabled>Ordering unavailable</button>
+        {% csrf_token %}
+        {% if submitted_order %}
+          <p class="order-note">This table already has a submitted order.</p>
+          <a class="unavailable place-order" href="{% url 'order' submitted_order.id %}">View your order</a>
+        {% elif can_place %}
+          <p class="order-note">Placing this order saves it for your table. The kitchen is not notified automatically.</p>
+          <button class="unavailable place-order" id="place-order" type="button" disabled>Place order</button>
+        {% else %}
+          <p class="order-note">This is a sample menu. Online ordering is not connected yet, so no order will be sent to the kitchen.</p>
+          <button class="unavailable" type="button" disabled>Ordering unavailable</button>
+        {% endif %}
       </div>
     </section>
   </div>

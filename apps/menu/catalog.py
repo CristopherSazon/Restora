@@ -11,6 +11,7 @@ class Category:
 
 @dataclass(frozen=True)
 class Item:
+    id: int
     name: str
     description: str
     price: object
@@ -37,6 +38,7 @@ def menu_items(category=None):
 
 def _item(item):
     return Item(
+        id=item.id,
         name=item.name,
         description=item.description,
         price=item.price,
