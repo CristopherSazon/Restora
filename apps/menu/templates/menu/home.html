@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restora | A little goodness, all day</title>
+  <meta name="description" content="Browse the Restora menu and discover your new favorite cafe order.">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'menu/home.css' %}">
+</head>
+<body>
+  <div class="page" id="top">
+    <header class="site-header">
+      <div class="header-bar">
+        <a class="brand" href="#top" aria-label="Restora home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          restora
+        </a>
+        <nav class="site-nav" aria-label="Page">
+          <a href="#menu">Our menu</a>
+          <a href="#about">Our story</a>
+        </nav>
+        <div class="header-actions">
+          <p class="preview-pill"><span class="preview-dot" aria-hidden="true"></span>Preview mode</p>
+          <button class="icon-button" type="button" id="open-order" aria-label="Open your order, 0 items">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
+            <span class="order-count" id="order-count" hidden>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="table-banner" role="status">
+        <div>
+          <p class="banner-title">No table detected</p>
+          <p class="banner-copy">Scan your table’s QR code.</p>
+        </div>
+        <a class="demo-link" href="?table=12">Try demo</a>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A little goodness, all day</p>
+          <h1>Good food, <br><span>good mood.</span></h1>
+          <p>Pull up a chair and stay a while. Your next favorite bite is just around the corner.</p>
+          <a class="button" href="#menu">Explore the menu</a>
+        </div>
+        <div class="hero-photo">
+          <img src="{% static 'menu/cafe-table.png' %}" alt="Avocado toast and coffee on a cafe table">
+          <div class="hero-note">
+            <p>✦ Made with love</p>
+            <p>Freshly prepared, always.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="menu" id="menu">
+        <div class="menu-intro">
+          <div>
+            <p class="eyebrow desk-only">Something for every craving</p>
+            <h2 class="mobile-title">Our menu</h2>
+            <h2 class="desk-title">Come hungry.</h2>
+            <p class="desk-only">Pick something delicious to get started.</p>
+          </div>
+          <p class="fresh desk-only">Made fresh to order</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Menu categories">
+          <button type="button" class="filter is-selected" data-category="All items" aria-pressed="true">All items</button>
+          {% for category in categories %}
+            <button type="button" class="filter" data-category="{{ category.name }}" aria-pressed="false">{{ category.name }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="menu-heading">
+          <div>
+            <h3 id="menu-heading">All items</h3>
+            <p class="desk-only">Freshly made and ready to enjoy.</p>
+          </div>
+          <p id="menu-count">{{ items|length }} items</p>
+        </div>
+
+        <div class="menu-grid" role="region" aria-label="All items menu items" tabindex="0">
+          {% for item in items %}
+            <article class="card" data-name="{{ item.name }}" data-price="{{ item.price }}" data-category="{{ item.category }}" data-photo="{% static item.photo %}">
+              <div class="card-photo">
+                <img src="{% static item.photo %}" alt="{{ item.name }}">
+                {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
+              </div>
+              <div class="card-body">
+                <h4>{{ item.name }}</h4>
+                <p>{{ item.description }}</p>
+                <div class="card-row">
+                  <span class="price">${{ item.price|floatformat:2 }}</span>
+                  <button class="add" type="button" aria-label="Add {{ item.name }} to your order">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+          <div class="menu-empty" id="menu-empty" hidden>
+            <p class="empty-title">More goodness coming soon.</p>
+            <p>There are no items in this category yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="story" id="about">
+        <div>
+          <p class="story-kicker">A note from us</p>
+          <h2>Good moments are made around a table.</h2>
+          <p>Thoughtfully made food, really good coffee, and a seat saved just for you.</p>
+        </div>
+        <a class="ghost" href="#top">Back to top</a>
+      </section>
+
+      <footer class="site-footer">
+        <span class="footer-brand">restora.</span>
+        <span>Good food tastes better together.</span>
+        <span>Sample menu · Prices shown in USD</span>
+      </footer>
+    </main>
+  </div>
+
+  <button class="view-order" id="view-order" type="button" hidden>
+    <span id="view-order-label">View your order (0)</span>
+    <span id="view-order-total">$0.00</span>
+  </button>
+
+  <div class="order-layer" id="order-layer" hidden>
+    <section class="order-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="order-head">
+        <div>
+          <p class="order-kicker">A little something for you</p>
+          <h2 id="cart-title">Your order</h2>
+        </div>
+        <button class="icon-button" type="button" id="close-order" aria-label="Close order">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="order-status">Preview mode · No table selected</p>
+      <div class="order-body" id="order-body">
+        <div class="order-empty" id="order-empty">
+          <p class="empty-title">Your order is empty</p>
+          <p>Find something delicious on the menu.</p>
+          <button class="text-link" type="button" id="explore-menu">Explore the menu</button>
+        </div>
+        <div id="order-lines"></div>
+      </div>
+      <div class="order-foot" id="order-foot" hidden>
+        <div class="subtotal"><span>Subtotal</span><span id="order-subtotal">$0.00</span></div>
+        <p class="order-note">This is a sample menu. Online ordering is not connected yet, so no order will be sent to the kitchen.</p>
+        <button class="unavailable" type="button" disabled>Ordering unavailable</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="{% static 'menu/order.js' %}"></script>
+</body>
+</html>
