@@ -21,7 +21,7 @@ The menu items a guest has selected during this visit to the home page. Each men
 _Avoid_: Cart, basket, ticket
 
 **Table**:
-A seat identified by a QR code. Not part of this slice. The home page shows that no table is detected, and the demo control does not start a session.
+A numbered seat. It has exactly one status: ready, occupied, order placed, ready for payment, or paid.
 _Avoid_: Session, check
 
 ## Relationships
@@ -30,16 +30,17 @@ _Avoid_: Session, check
 - A **Category** has zero or more **Menu items**.
 - A **Guest** has at most one **Order** at a time.
 - An **Order** is made of **Menu items**. A line is shown only while its quantity is at least 1.
-- An **Order** is not attached to a **Table**.
+- An **Order** on the home page is not attached to a **Table**.
+- A **Table** has exactly one status at a time.
 
 ## Example dialogue
 
 > **Dev:** "When a **Guest** adds the same **Menu item** again, do we start a second **Order**?"
-> **Domain expert:** "No. There is one **Order**, and that item's quantity goes up. Refresh the page and the **Order** is gone. Nothing is sent to the kitchen, and there is still no **Table**."
+> **Domain expert:** "No. There is one **Order**, and that item's quantity goes up. Refresh the page and the **Order** is gone. Nothing is sent to the kitchen. A **Table** is separate: its status is ready, occupied, order placed, ready for payment, or paid."
 
 ## Flagged ambiguities
 
 - "All items" is the unfiltered menu, not a **Category**.
 - "Cart" was used for the order panel. Resolved: the thing is an **Order**.
-- The page mentions a **Table** and a demo link. Resolved: the banner stays, and no table session starts.
+- The home page mentions a **Table** and a demo link. Resolved: the banner stays, and that page does not change a table's status. The status itself is ready, occupied, order placed, ready for payment, or paid.
 - Drinks is a **Category** with no **Menu items** in the current menu.
