@@ -92,6 +92,11 @@
       lines.appendChild(row);
     });
 
+    const placeButton = document.getElementById("place-order");
+    if (placeButton) {
+      placeButton.disabled = totalQty === 0;
+    }
+
     const showBar = totalQty > 0 && !panelOpen;
     viewBar.hidden = !showBar;
     viewLabel.textContent = "View your order (" + totalQty + ")";
@@ -164,4 +169,32 @@
       setPanel(false);
     }
   });
+
+  const placeButton = document.getElementById("place-order");
+  if (placeButton) {
+    placeButton.addEventListener("click", function () {
+      const items = cards
+        .filter(function (card) { return quantities[card.dataset.name]; })
+        .map(function (card) {
+          return { id: Number(card.dataset.id), quantity: quantities[card.dataset.name] };
+        });
+      const token = document.querySelector("[name=csrfmiddlewaretoken]").value;
+      placeButton.disabled = true;
+      fetch("/orders/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+        body: JSON.stringify({ table: Number(document.body.dataset.table), items: items }),
+      }).then(function (response) {
+        return response.json().then(function (payload) {
+          if (!response.ok) {
+            throw new Error(payload.error || "The order could not be placed.");
+          }
+          window.location = payload.url;
+        });
+      }).catch(function (error) {
+        placeButton.disabled = false;
+        document.querySelector(".order-note").textContent = error.message;
+      });
+    });
+  }
 })();

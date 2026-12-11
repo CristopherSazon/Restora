@@ -21,3 +21,6 @@ class Table(models.Model):
 
     def __str__(self):
         return f"Table {self.number}"
+
+    def submitted_order(self):
+        return self.orders.filter(status__in=("received", "preparing", "ready")).first()
