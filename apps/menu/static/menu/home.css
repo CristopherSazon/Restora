@@ -25,11 +25,15 @@ button, a { font: inherit; }
 
 svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.page { min-height: 100vh; }
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
 
 .site-header {
-  position: sticky;
-  top: 0;
+  flex: none;
   z-index: 5;
   background: var(--card);
   border-bottom: 1px solid var(--border);
@@ -112,9 +116,16 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
   line-height: 1.1rem;
 }
 
-.wrap { padding-bottom: 4rem; }
+.wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0;
+}
 
 .table-banner {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,7 +170,14 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
 .hero-note p:first-child { font-size: 0.78rem; font-weight: 700; }
 .hero-note p:last-child { margin-top: 0.2rem; color: var(--muted-foreground); font-size: 0.78rem; }
 
-.menu { padding-top: 1.5rem; }
+.menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 0.25rem;
+}
+.menu-intro, .filters, .menu-heading { flex: none; }
 .menu-intro { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end; }
 .mobile-title { margin: 0; font-size: 2rem; }
 .desk-title, .desk-only { display: none; }
@@ -182,6 +200,15 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
 .menu-heading p { margin: 0.25rem 0 0; color: var(--muted-foreground); }
 #menu-count { color: var(--muted-foreground); font-size: 0.92rem; }
 
+.menu-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 1.5rem;
+  outline-offset: 2px;
+}
+.menu-scroll.has-order-bar { padding-bottom: 7rem; }
 .menu-grid { display: grid; gap: 0.85rem; }
 .card { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 0.85rem; background: var(--card); }
 .card-photo { position: relative; width: 6rem; flex: none; }
@@ -234,6 +261,7 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
   color: var(--muted-foreground);
   font-size: 0.82rem;
 }
+.desk-footer { display: none; }
 
 .view-order {
   position: fixed;
@@ -311,12 +339,17 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
 }
 
 @media (min-width: 768px) {
-  .site-nav, .hero, .desk-only, .desk-title, .story { display: flex; }
+  .page { display: block; height: auto; min-height: 100vh; overflow: visible; }
+  .site-header { position: sticky; top: 0; }
+  .wrap { display: block; padding-bottom: 4rem; }
+  .site-nav, .hero, .desk-only, .desk-title, .story, .desk-footer { display: flex; }
+  .menu-footer { display: none; }
   .mobile-title { display: none; }
   .desk-title { display: block; margin: 0; font-size: 3rem; }
   .filters { display: flex; flex-wrap: wrap; }
   .filter { padding: 0 1.1rem; }
-  .menu { padding-top: 3rem; }
+  .menu { display: block; padding-top: 3rem; }
+  .menu-scroll, .menu-scroll.has-order-bar { flex: none; max-height: 65vh; padding-bottom: 0.75rem; }
   .view-order { left: auto; width: 18rem; }
 }
 

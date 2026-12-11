@@ -101,7 +101,8 @@
           <p id="menu-count">{{ items|length }} items</p>
         </div>
 
-        <div class="menu-grid" role="region" aria-label="All items menu items" tabindex="0">
+        <div class="menu-scroll" id="menu-scroll" role="region" aria-label="All items menu items" tabindex="0">
+        <div class="menu-grid">
           {% for item in items %}
             <article class="card" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-category="{{ item.category }}" data-photo="{% static item.photo %}">
               <div class="card-photo">
@@ -125,6 +126,12 @@
             <p>There are no items in this category yet.</p>
           </div>
         </div>
+          <footer class="site-footer menu-footer">
+            <span class="footer-brand">restora.</span>
+            <span>Good food tastes better together.</span>
+            <span>Sample menu · Prices shown in USD</span>
+          </footer>
+        </div>
       </section>
 
       <section class="story" id="about">
@@ -136,7 +143,7 @@
         <a class="ghost" href="#top">Back to top</a>
       </section>
 
-      <footer class="site-footer">
+      <footer class="site-footer desk-footer">
         <span class="footer-brand">restora.</span>
         <span>Good food tastes better together.</span>
         <span>Sample menu · Prices shown in USD</span>

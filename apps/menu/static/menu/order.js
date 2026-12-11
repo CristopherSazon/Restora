@@ -3,7 +3,7 @@
   const filters = Array.from(document.querySelectorAll(".filter"));
   const heading = document.getElementById("menu-heading");
   const count = document.getElementById("menu-count");
-  const region = document.querySelector(".menu-grid");
+  const region = document.getElementById("menu-scroll");
   const emptyMenu = document.getElementById("menu-empty");
   const openButton = document.getElementById("open-order");
   const closeButton = document.getElementById("close-order");
@@ -99,6 +99,7 @@
 
     const showBar = totalQty > 0 && !panelOpen;
     viewBar.hidden = !showBar;
+    region.classList.toggle("has-order-bar", showBar);
     viewLabel.textContent = "View your order (" + totalQty + ")";
     viewTotal.textContent = money(total);
   }
@@ -126,6 +127,7 @@
     count.textContent = visible === 1 ? "1 item" : visible + " items";
     region.setAttribute("aria-label", category + " menu items");
     emptyMenu.hidden = visible !== 0;
+    region.scrollTop = 0;
     filters.forEach(function (button) {
       const selected = button.dataset.category === category;
       button.classList.toggle("is-selected", selected);
