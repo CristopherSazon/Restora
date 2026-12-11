@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restora | Orders</title>
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'menu/home.css' %}">
+  <link rel="stylesheet" href="{% static 'staff/board.css' %}">
+</head>
+<body>
+  <header class="order-header">
+    <div class="board-bar">
+      <a class="brand" href="{% url 'staff-board' %}" aria-label="Restora orders">
+        <span class="brand-mark" aria-hidden="true"></span>
+        restora<span class="brand-dot">.</span>
+      </a>
+      <form method="post" action="{% url 'staff-logout' %}">
+        {% csrf_token %}
+        <button class="text-link" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+  <main class="board-page">
+    <div class="board-intro">
+      <div>
+        <p class="eyebrow">Staff</p>
+        <h1>Orders</h1>
+      </div>
+      <p>Drag an order into a column to change its status.</p>
+    </div>
+    <div class="board">
+      {% for column in columns %}
+        <section class="column" data-status="{{ column.value }}" aria-label="{{ column.label }}">
+          <header class="column-head">
+            <h2>{{ column.label }}</h2>
+            <span class="column-count">{{ column.orders|length }}</span>
+          </header>
+          <div class="column-cards">
+            <p class="column-empty" {% if column.orders %}hidden{% endif %}>Nothing here</p>
+            {% for order in column.orders %}
+              <article class="ticket" draggable="true" data-order="{{ order.id }}">
+                <p class="ticket-table">Table {{ order.table.number }}</p>
+                <p class="ticket-number">#{{ order.public_number }}</p>
+                <ul>
+                  {% for line in order.lines.all %}
+                    <li>{{ line.quantity }} × {{ line.name }}</li>
+                  {% endfor %}
+                </ul>
+                <p class="ticket-total">${{ order.subtotal|floatformat:2 }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+  </main>
+  <script src="{% static 'staff/board.js' %}"></script>
+</body>
+</html>

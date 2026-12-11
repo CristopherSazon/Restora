@@ -1,6 +1,6 @@
 # Restora
 
-Restora is a cafe menu a guest browses on the home page. This context covers that menu, the guest's current order, and a placed order for a table.
+Restora is a cafe menu a guest browses on the home page. This context covers that menu, the guest's current order, a placed order for a table, and the staff board.
 
 ## Language
 
@@ -24,6 +24,10 @@ _Avoid_: Cart, basket, ticket
 A numbered seat. It has exactly one status: ready, occupied, order placed, ready for payment, or paid.
 _Avoid_: Session, check
 
+**Staff**:
+A person who signs in to see placed orders and move each one across the board: received, preparing, ready, completed, or cancelled.
+_Avoid_: Admin, user
+
 ## Relationships
 
 - A **Menu item** belongs to exactly one **Category**.
@@ -34,6 +38,7 @@ _Avoid_: Session, check
 - A **Table** knows its submitted **Order** after the first one is placed, and while that order is received, preparing, or ready.
 - Placing an **Order** sets that **Table** to order placed.
 - A **Table** has exactly one status at a time.
+- **Staff** can see every placed **Order** and change its status.
 
 ## Example dialogue
 

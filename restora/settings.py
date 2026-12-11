@@ -40,7 +40,10 @@ INSTALLED_APPS = [
     'apps.menu',
     'apps.tables',
     'apps.orders',
+    'apps.staff',
 ]
+
+LOGIN_URL = '/staff/login/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
