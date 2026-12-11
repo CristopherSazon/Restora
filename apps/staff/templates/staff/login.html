@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restora | Staff sign in</title>
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'menu/home.css' %}">
+  <link rel="stylesheet" href="{% static 'staff/board.css' %}">
+</head>
+<body>
+  <main class="login-page">
+    <a class="brand" href="{% url 'home' %}" aria-label="Restora home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      restora<span class="brand-dot">.</span>
+    </a>
+    <form class="login-card" method="post">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <p class="eyebrow">Staff</p>
+      <h1>Staff sign in</h1>
+      <p class="login-copy">Open the board of placed orders.</p>
+      {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+      <label>
+        Username
+        <input name="username" autocomplete="username" required>
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="button login-submit" type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,79 @@
+from decimal import Decimal
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from apps.orders.models import Order, OrderLine
+from apps.tables.models import Table
+
+
+class StaffBoardTests(TestCase):
+    def test_a_guest_is_sent_to_the_staff_login(self):
+        response = self.client.get("/staff/")
+        self.assertRedirects(response, "/staff/login/?next=/staff/")
+
+        page = self.client.get("/staff/login/")
+        self.assertContains(page, "Staff sign in")
+
+    def test_a_wrong_password_stays_on_the_login_page(self):
+        response = self.client.post(
+            "/staff/login/",
+            {"username": "staff", "password": "nope"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "That sign-in was not recognized.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_staff_sees_a_placed_order_on_the_board(self):
+        order = _order(table=3)
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.get("/staff/")
+        body = response.content.decode()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Order received", body)
+        self.assertIn("Preparing", body)
+        self.assertIn("Ready", body)
+        self.assertIn("Completed", body)
+        self.assertIn("Cancelled", body)
+        self.assertIn(f"Table {order.table.number}", body)
+        self.assertIn(order.public_number, body)
+        self.assertIn("2 × Cafe Latte", body)
+        self.assertIn("$10.00", body)
+
+    def test_staff_moves_an_order_to_preparing(self):
+        order = _order(table=5)
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.post(
+            f"/staff/orders/{order.id}/",
+            {"status": Order.Status.PREPARING},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], Order.Status.PREPARING)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PREPARING)
+
+    def test_someone_who_is_not_staff_cannot_open_the_board(self):
+        User.objects.create_user("visitor", password="not-staff-1")
+        self.client.login(username="visitor", password="not-staff-1")
+
+        response = self.client.get("/staff/")
+        self.assertRedirects(response, "/staff/login/?next=/staff/")
+
+        denied = self.client.post(
+            "/staff/orders/997b25b3-40d2-47ae-aeb1-daa9d60b4aa4/",
+            {"status": Order.Status.READY},
+        )
+        self.assertEqual(denied.status_code, 302)
+
+
+def _order(table):
+    order = Order.objects.create(table=Table.objects.get(number=table))
+    OrderLine.objects.create(
+        order=order,
+        name="Cafe Latte",
+        quantity=2,
+        unit_price=Decimal("5.00"),
+    )
+    return order

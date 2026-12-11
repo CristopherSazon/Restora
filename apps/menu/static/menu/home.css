@@ -262,6 +262,7 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
   font-size: 0.82rem;
 }
 .desk-footer { display: none; }
+.site-footer a { color: inherit; }
 
 .view-order {
   position: fixed;
