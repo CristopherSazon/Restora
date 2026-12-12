@@ -142,9 +142,16 @@
   });
 
   cards.forEach(function (card) {
-    card.querySelector(".add").addEventListener("click", function () {
+    const add = card.querySelector(".add");
+    if (!add) {
+      return;
+    }
+    add.addEventListener("click", function () {
       const name = card.dataset.name;
       setQuantity(name, (quantities[name] || 0) + 1);
+      if (document.body.dataset.canOrder === "true") {
+        askMenu("", Number(card.dataset.id), true);
+      }
     });
   });
 
@@ -198,6 +205,187 @@
         document.querySelector(".order-note").textContent = error.message;
       });
     });
+  }
+
+  const askForm = document.getElementById("ask-menu");
+  const askInput = document.getElementById("ask-input");
+  const askLog = document.getElementById("ask-log");
+  const askLauncher = document.querySelector(".ask-launcher");
+  const askPanel = document.getElementById("ask-panel");
+  const thread = [];
+  if (askLauncher && askPanel) {
+    askLauncher.addEventListener("click", function () {
+      const open = askPanel.hidden;
+      askPanel.hidden = !open;
+      askLauncher.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        askInput.focus();
+      }
+    });
+    askPanel.querySelector(".ask-close").addEventListener("click", function () {
+      askPanel.hidden = true;
+      askLauncher.setAttribute("aria-expanded", "false");
+    });
+    askPanel.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        askPanel.hidden = true;
+        askLauncher.setAttribute("aria-expanded", "false");
+        askLauncher.focus();
+      }
+    });
+  }
+  if (askForm) {
+    askForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      askMenu(askInput.value, null, false);
+    });
+  }
+
+  function askMenu(message, added, pairingOnly) {
+    const text = String(message || "").trim();
+    if (!pairingOnly && !text) {
+      return;
+    }
+    const token = askForm.querySelector("[name=csrfmiddlewaretoken]").value;
+    const button = askForm.querySelector("button[type=submit]");
+    const history = thread.slice(-12);
+    let pending = null;
+    if (!pairingOnly) {
+      guestBubble(text);
+      thread.push({ role: "user", content: text });
+      askInput.value = "";
+      pending = serverBody("Looking at the menu…");
+      button.disabled = true;
+    }
+    fetch("/menu/ask/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+      body: JSON.stringify({ message: text, added: added, history: history }),
+    }).then(function (response) {
+      return response.json().then(function (payload) {
+        if (!response.ok) {
+          throw new Error(payload.error || "Ai Server could not answer that.");
+        }
+        showAnswer(payload, pairingOnly, pending);
+      });
+    }).catch(function (error) {
+      if (pairingOnly) {
+        return;
+      }
+      pending.replaceChildren();
+      const reply = document.createElement("p");
+      reply.textContent = error.message;
+      pending.appendChild(reply);
+    }).finally(function () {
+      if (!pairingOnly) {
+        button.disabled = false;
+        askInput.focus();
+      }
+    });
+  }
+
+  function showAnswer(payload, pairingOnly, pending) {
+    if (!pairingOnly && document.body.dataset.canOrder === "true") {
+      (payload.add || []).forEach(function (line) {
+        addToOrder(line.id, line.quantity);
+      });
+    }
+    if (pairingOnly) {
+      if (!payload.pairing) {
+        return;
+      }
+      const body = serverBody("");
+      body.appendChild(pairingRow(payload.pairing));
+      thread.push({ role: "assistant", content: "Try " + payload.pairing.name });
+      askPanel.hidden = false;
+      askLauncher.setAttribute("aria-expanded", "true");
+      return;
+    }
+    pending.replaceChildren();
+    if (payload.reply) {
+      const reply = document.createElement("p");
+      reply.textContent = payload.reply;
+      pending.appendChild(reply);
+      thread.push({ role: "assistant", content: payload.reply });
+    }
+    (payload.picks || []).forEach(function (pick) {
+      pending.appendChild(pickRow(pick));
+    });
+    if (payload.pairing) {
+      pending.appendChild(pairingRow(payload.pairing));
+    }
+    askLog.scrollTop = askLog.scrollHeight;
+  }
+
+  function guestBubble(text) {
+    const article = document.createElement("article");
+    article.className = "ask-message is-guest";
+    const reply = document.createElement("p");
+    reply.textContent = text;
+    article.appendChild(reply);
+    askLog.appendChild(article);
+    askLog.scrollTop = askLog.scrollHeight;
+  }
+
+  function serverBody(text) {
+    const article = document.createElement("article");
+    article.className = "ask-message is-server";
+    const who = document.createElement("p");
+    who.className = "ask-who";
+    who.textContent = "Ai Server";
+    const body = document.createElement("div");
+    if (text) {
+      const reply = document.createElement("p");
+      reply.textContent = text;
+      body.appendChild(reply);
+    }
+    article.appendChild(who);
+    article.appendChild(body);
+    askLog.appendChild(article);
+    askLog.scrollTop = askLog.scrollHeight;
+    return body;
+  }
+
+  function pairingRow(pick) {
+    const row = pickRow(pick);
+    row.querySelector("strong").textContent = "Try " + pick.name + " · $" + pick.price;
+    return row;
+  }
+
+  function pickRow(pick) {
+    const row = document.createElement("div");
+    row.className = "ask-pick";
+    const copy = document.createElement("p");
+    const name = document.createElement("strong");
+    name.textContent = pick.name + " · $" + pick.price;
+    copy.appendChild(name);
+    if (pick.reason) {
+      copy.appendChild(document.createTextNode(" " + pick.reason));
+    }
+    row.appendChild(copy);
+    if (document.body.dataset.canOrder === "true") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ask-add";
+      button.textContent = "Add";
+      button.addEventListener("click", function () {
+        addToOrder(pick.id, 1);
+        button.textContent = "Added";
+        button.disabled = true;
+      });
+      row.appendChild(button);
+    }
+    return row;
+  }
+
+  function addToOrder(id, quantity) {
+    const card = cards.find(function (item) { return Number(item.dataset.id) === Number(id); });
+    if (!card) {
+      return;
+    }
+    setQuantity(card.dataset.name, (quantities[card.dataset.name] || 0) + quantity);
   }
 
   const scanButton = document.getElementById("scan-menu");

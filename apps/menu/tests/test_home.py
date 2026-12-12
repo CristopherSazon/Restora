@@ -23,6 +23,7 @@ class HomePageTests(TestCase):
         self.assertIn("No table detected", body)
         self.assertNotIn("Call waiter", body)
         self.assertIn("Scan your table", body)
+        self.assertIn("Ai Server", body)
         self.assertIn("All items", body)
         self.assertIn("Drinks", body)
         self.assertIn("BESTSELLER", body)
