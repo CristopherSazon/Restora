@@ -37,7 +37,7 @@ Create a Python web service. Do not use a blueprint.
 | Setting | Value |
 | --- | --- |
 | Build command | `pip install -r requirements.txt` |
-| Start command | `python manage.py migrate && gunicorn restora.wsgi:application --bind 0.0.0.0:$PORT` |
+| Start command | `python manage.py collectstatic --noinput && python manage.py migrate && gunicorn restora.wsgi:application --bind 0.0.0.0:$PORT` |
 
 Set `GROQ_API_KEY` in the service environment if you want Ai Server. Add the service hostname to `ALLOWED_HOSTS` in `restora/settings.py` before the site will accept requests.
 
