@@ -145,14 +145,42 @@ class MenuAssistantTests(TestCase):
         complete.assert_not_called()
         body = response.json()
         self.assertEqual(response.status_code, 200)
-        rice = next(line for line in body["add"] if line["name"] == "Garlic Fried Rice")
+        self.assertEqual(body["add"], [])
+        rice = next(line for line in body["picks"] if line["name"] == "Garlic Fried Rice")
         self.assertEqual(rice["quantity"], 2)
-        for line in body["add"]:
+        for line in body["picks"]:
             item = MenuItem.objects.get(name=line["name"])
             self.assertGreaterEqual(item.serves * line["quantity"], 6)
         total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
         self.assertLessEqual(total, Decimal("80.00"))
         self.assertGreater(total, Decimal("0"))
+
+    def test_ordering_on_a_budget_asks_then_sets_the_meal(self):
+        _scan(self.client, 6)
+        self.client.get("/")
+        history = []
+
+        def say(message):
+            with patch("apps.menu.ai.order_assistant.complete") as complete:
+                response = self.client.post(
+                    "/menu/ask/",
+                    data=json.dumps({"message": message, "history": history}),
+                    content_type="application/json",
+                )
+            complete.assert_not_called()
+            body = response.json()
+            history.append({"role": "user", "content": message})
+            history.append({"role": "assistant", "content": body["reply"]})
+            return body
+
+        self.assertEqual(say("On a budget? Let me order for you")["reply"], "What is your budget?")
+        self.assertEqual(say("80")["reply"], "How many people?")
+        self.assertIn("What kind of food", say("6")["reply"])
+        meal = say("noodles")
+        self.assertEqual(meal["add"], [])
+        self.assertTrue(any("Pancit" in line["name"] and line["quantity"] >= 1 for line in meal["picks"]))
+        total = sum((Decimal(pick["price"]) for pick in meal["picks"]), Decimal("0"))
+        self.assertLessEqual(total, Decimal("80.00"))
 
     def test_a_budget_that_cannot_feed_the_party_is_refused(self):
         response = self.client.post(

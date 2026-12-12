@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{% static 'menu/home.css' %}">
   <link rel="stylesheet" href="{% static 'orders/order.css' %}">
 </head>
-<body{% if table %} data-table="{{ table.number }}"{% endif %} data-can-order="{% if can_place %}true{% else %}false{% endif %}">
+<body{% if table %} data-table="{{ table.number }}"{% endif %} data-can-order="{% if can_place %}true{% else %}false{% endif %}" data-can-add="{% if table and not view_only %}true{% else %}false{% endif %}">
   <div class="page" id="top">
     <header class="site-header">
       <div class="header-bar">
@@ -37,7 +37,7 @@
     </header>
 
     <main class="wrap">
-      <div class="table-banner" role="status">
+      <div class="table-banner{% if submitted_order %} is-submitted{% endif %}" role="status">
         <div>
           {% if table %}
             <p class="banner-title">You're at table {{ table.number }}</p>
@@ -72,7 +72,7 @@
               <form method="post" action="{% url 'request-payment' table.number %}">
                 {% csrf_token %}
                 <button class="call-waiter" type="submit" {% if table.needs_payment %}disabled{% endif %}>
-                  {% if table.needs_payment %}Payment requested{% else %}Ready for payment{% endif %}
+                  {% if table.needs_payment %}Payment requested{% else %}Pay now{% endif %}
                 </button>
               </form>
             {% endif %}
@@ -260,7 +260,8 @@
     <div class="ask-log" id="ask-log" role="log" aria-label="Ai Server" aria-live="polite" aria-relevant="additions">
       <article class="ask-message is-server">
         <p class="ask-who">Ai Server</p>
-        <p>{% if can_place %}Tell me a budget and how many people, and I will set a meal to share.{% else %}Tell me a budget and how many people. Suggestions stay off the order.{% endif %}</p>
+        <p>{% if can_place %}I can answer questions about the menu and put an order together for your table.{% else %}I can answer questions about the menu. Suggestions stay off the order.{% endif %}</p>
+        <button class="ask-option" type="button" id="ask-budget">On a budget? Let me order for you</button>
       </article>
     </div>
     <form class="ask" id="ask-menu">

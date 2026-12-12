@@ -24,6 +24,9 @@ class HomePageTests(TestCase):
         self.assertNotIn("Call waiter", body)
         self.assertIn("Scan your table", body)
         self.assertIn("Ai Server", body)
+        self.assertIn("I can answer questions about the menu", body)
+        self.assertIn("On a budget? Let me order for you", body)
+        self.assertIn('data-can-add="false"', body)
         self.assertIn("All items", body)
         self.assertIn("Drinks", body)
         self.assertIn("BESTSELLER", body)
@@ -74,10 +77,11 @@ class HomePageTests(TestCase):
         self.assertIn("You're at table 12", body)
         self.assertIn("Ordering for table 12", body)
         self.assertIn("Place order", body)
+        self.assertIn('data-can-add="true"', body)
         self.assertIn("Call waiter", body)
         self.assertIn("Scan menu", body)
         self.assertIn(f"/t/{Table.objects.get(number=12).token}/", body)
-        self.assertNotIn("Ready for payment", body)
+        self.assertNotIn("Pay now", body)
         self.assertNotIn("No table detected", body)
 
     def test_try_demo_opens_a_table_that_can_take_an_order(self):
@@ -105,6 +109,7 @@ class HomePageTests(TestCase):
         self.assertIn("Cafe Latte", second)
         self.assertIn("Scan menu", second)
         self.assertIn("Someone else is ordering for this table.", second)
+        self.assertIn('data-can-add="false"', second)
         self.assertNotIn("Place order", second)
         self.assertNotIn('class="add"', second)
 
@@ -140,7 +145,7 @@ class HomePageTests(TestCase):
     def test_ready_for_payment_shows_only_after_an_order_is_placed(self):
         _scan(self.client, 12)
         hidden = self.client.get("/")
-        self.assertNotIn("Ready for payment", hidden.content.decode())
+        self.assertNotIn("Pay now", hidden.content.decode())
 
         refused = self.client.post("/tables/12/payment/")
         self.assertEqual(refused.status_code, 400)
@@ -149,7 +154,7 @@ class HomePageTests(TestCase):
         Table.objects.filter(number=12).update(status=Table.Status.ORDER_PLACED)
         shown = self.client.get("/")
         self.assertContains(shown, "Call waiter")
-        self.assertContains(shown, "Ready for payment")
+        self.assertContains(shown, "Pay now")
 
         response = self.client.post("/tables/12/payment/")
         self.assertRedirects(response, "/")

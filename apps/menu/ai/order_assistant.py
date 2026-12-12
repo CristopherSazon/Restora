@@ -2,7 +2,7 @@ import json
 
 from apps.ai.services.llm_service import AIError, complete
 from apps.ai.services.prompt_service import render
-from apps.menu.ai.group_meal import party_request, plan_meal
+from apps.menu.ai.group_meal import headcount, money_amount, party_request, plan_meal
 from apps.menu.ai.recommendations import from_model
 from apps.menu.catalog import menu_items
 
@@ -39,6 +39,9 @@ def answer(message, added_id, can_add, history=None):
     items = {item.id: item for item in menu_items()}
     added = items.get(_number(added_id))
     text = " ".join(str(message or "").split())[:400]
+    guided = guided_order(text, history, can_add)
+    if guided is not None:
+        return guided
     party = party_request(text)
     if party is not None:
         return plan_meal(party["budget"], party["people"], can_add)
@@ -59,6 +62,66 @@ def answer(message, added_id, can_add, history=None):
     if not isinstance(data, dict):
         raise AIError("Ai Server could not answer that.")
     return from_model(data, items, added, can_add)
+
+
+def guided_order(message, history, can_add):
+    text = message or ""
+    if not text:
+        return None
+    last = _last_assistant(history)
+    if "what is your budget" in last:
+        if money_amount(text) is None:
+            return _ask("I need a dollar amount. What is your budget?")
+        return _ask("How many people?")
+    if "how many people" in last:
+        if headcount(text) is None:
+            return _ask("I need a number of people. How many people?")
+        return _ask("What kind of food do you want? Say anything if I should choose.")
+    if "what kind of food" in last:
+        budget = money_amount(_user_after(history, "what is your budget"))
+        people = headcount(_user_after(history, "how many people"))
+        if budget is None or people is None:
+            return _ask("What is your budget?")
+        return plan_meal(budget, people, can_add, text)
+    folded = " ".join("".join(ch for ch in text.lower() if ch.isalnum() or ch.isspace()).split())
+    if "on a budget let me order for you" in folded:
+        return _ask("What is your budget?")
+    return None
+
+
+def _ask(reply):
+    return {"reply": reply, "picks": [], "add": [], "pairing": None}
+
+
+def _prior(history):
+    turns = []
+    if isinstance(history, list):
+        for turn in history[-12:]:
+            if not isinstance(turn, dict) or turn.get("role") not in {"user", "assistant"}:
+                continue
+            content = " ".join(str(turn.get("content") or "").split())[:400]
+            if content:
+                turns.append({"role": turn["role"], "content": content})
+    return turns
+
+
+def _last_assistant(history):
+    for turn in reversed(_prior(history)):
+        if turn["role"] == "assistant":
+            return turn["content"].lower()
+    return ""
+
+
+def _user_after(history, marker):
+    found = ""
+    waiting = False
+    for turn in _prior(history):
+        if turn["role"] == "assistant" and marker in turn["content"].lower():
+            waiting = True
+        elif waiting and turn["role"] == "user":
+            found = turn["content"]
+            waiting = False
+    return found
 
 
 def _conversation(history, user):

@@ -252,6 +252,13 @@
       askMenu(askInput.value, null, false);
     });
   }
+  const budgetOption = document.getElementById("ask-budget");
+  if (budgetOption) {
+    budgetOption.addEventListener("click", function () {
+      budgetOption.disabled = true;
+      askMenu(budgetOption.textContent, null, false);
+    });
+  }
 
   function askMenu(message, added, pairingOnly) {
     const text = String(message || "").trim();
@@ -373,13 +380,14 @@
       copy.appendChild(document.createTextNode(" " + pick.reason));
     }
     row.appendChild(copy);
-    if (document.body.dataset.canOrder === "true") {
+    if (document.body.dataset.canAdd === "true") {
+      const quantity = Number(pick.quantity) || 1;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ask-add";
-      button.textContent = "Add";
+      button.textContent = quantity > 1 ? "Add " + quantity : "Add";
       button.addEventListener("click", function () {
-        addToOrder(pick.id, 1);
+        addToOrder(pick.id, quantity);
         button.textContent = "Added";
         button.disabled = true;
       });
