@@ -1,5 +1,9 @@
-from django.test import TestCase
+import json
 
+from django.test import Client, TestCase
+
+from apps.menu.models import MenuItem
+from apps.orders.models import Order
 from apps.tables.models import Table
 
 
@@ -70,6 +74,8 @@ class HomePageTests(TestCase):
         self.assertIn("Ordering for table 12", body)
         self.assertIn("Place order", body)
         self.assertIn("Call waiter", body)
+        self.assertIn("Scan menu", body)
+        self.assertIn(f"/t/{Table.objects.get(number=12).token}/", body)
         self.assertNotIn("Ready for payment", body)
         self.assertNotIn("No table detected", body)
 
@@ -83,6 +89,39 @@ class HomePageTests(TestCase):
         self.assertIn("You're at table 7", body)
         self.assertIn("Place order", body)
         self.assertNotIn("No table detected", body)
+
+    def test_only_the_first_guest_can_add_and_place_an_order(self):
+        _scan(self.client, 5)
+        other = Client()
+        _scan(other, 5)
+
+        first = self.client.get("/").content.decode()
+        second = other.get("/").content.decode()
+
+        self.assertIn("Place order", first)
+        self.assertIn('aria-label="Add Cafe Latte to your order"', first)
+        self.assertIn("You're at table 5", second)
+        self.assertIn("Cafe Latte", second)
+        self.assertIn("Scan menu", second)
+        self.assertIn("Someone else is ordering for this table.", second)
+        self.assertNotIn("Place order", second)
+        self.assertNotIn('class="add"', second)
+
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        refused = other.post(
+            "/orders/",
+            data=json.dumps({"items": [{"id": latte.id, "quantity": 1}]}),
+            content_type="application/json",
+        )
+        self.assertEqual(refused.status_code, 400)
+        self.assertFalse(Order.objects.exists())
+
+        staff = Client()
+        staff.login(username="staff", password="restora")
+        released = staff.post("/staff/tables/5/", {"status": "ready"})
+        self.assertEqual(released.status_code, 200)
+        self.assertIn("Place order", other.get("/").content.decode())
+        self.assertNotIn("Place order", self.client.get("/").content.decode())
 
     def test_a_guest_can_call_a_waiter_for_the_table(self):
         refused = self.client.post("/tables/12/waiter/")

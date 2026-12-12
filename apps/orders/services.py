@@ -43,7 +43,8 @@ def place_order(table_number, items):
         for item_id, quantity in quantities.items()
     )
     table.status = Table.Status.ORDER_PLACED
-    table.save(update_fields=["status"])
+    table.ordering_key = ""
+    table.save(update_fields=["status", "ordering_key"])
     return order
 
 

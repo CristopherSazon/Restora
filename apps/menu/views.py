@@ -1,9 +1,10 @@
 import random
 
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from apps.menu.catalog import categories, menu_items
-from apps.tables.access import remember_table, table_from_session
+from apps.tables.access import guest_can_order, remember_table, table_from_session
 from apps.tables.models import Table
 
 ACCEPTING = {Table.Status.READY, Table.Status.OCCUPIED}
@@ -13,6 +14,7 @@ def home(request):
     table = table_from_session(request)
     submitted_order = table.submitted_order() if table is not None else None
     staff = request.user.is_authenticated and request.user.is_staff
+    can_place = table is not None and guest_can_order(request, table)
     return render(
         request,
         "menu/home.html",
@@ -22,22 +24,21 @@ def home(request):
             "table": table,
             "submitted_order": submitted_order,
             "staff": staff,
-            "can_place": (
-                not staff
-                and table is not None
-                and submitted_order is None
-                and table.status in ACCEPTING
-            ),
+            "can_place": can_place,
+            "view_only": table is not None and not staff and submitted_order is None and not can_place and table.status in ACCEPTING,
+            "scan_url": request.build_absolute_uri(reverse("scan-table", args=[table.token])) if table else "",
         },
     )
 
 
 def try_demo(request):
-    candidates = [
+    open_tables = [
         table
         for table in Table.objects.all()
         if table.status in ACCEPTING and table.submitted_order() is None
     ]
+    free = [table for table in open_tables if not table.ordering_key]
+    candidates = free or open_tables
     if candidates:
         remember_table(request, random.choice(candidates))
     return redirect("home")

@@ -24,6 +24,7 @@ class Table(models.Model):
     )
     needs_waiter = models.BooleanField(default=False)
     needs_payment = models.BooleanField(default=False)
+    ordering_key = models.CharField(max_length=40, blank=True, default="")
 
     class Meta:
         ordering = ["number"]

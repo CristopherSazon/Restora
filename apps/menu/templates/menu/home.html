@@ -47,6 +47,8 @@
               <p class="banner-copy">Order #{{ submitted_order.public_number }} · {{ submitted_order.get_status_display }}</p>
             {% elif can_place %}
               <p class="banner-copy">Make yourself at home.</p>
+            {% elif view_only %}
+              <p class="banner-copy">You can browse the menu. Someone else is ordering for this table.</p>
             {% else %}
               <p class="banner-copy">This table is {{ table.get_status_display|lower }}.</p>
             {% endif %}
@@ -56,6 +58,9 @@
           {% endif %}
         </div>
         <div class="banner-actions">
+          {% if table %}
+            <button class="call-waiter" type="button" id="scan-menu">Scan menu</button>
+          {% endif %}
           {% if table and not staff %}
             <form method="post" action="{% url 'call-waiter' table.number %}">
               {% csrf_token %}
@@ -135,9 +140,11 @@
                 <p>{{ item.description }}</p>
                 <div class="card-row">
                   <span class="price">${{ item.price|floatformat:2 }}</span>
+                  {% if not view_only %}
                   <button class="add" type="button" aria-label="Add {{ item.name }} to your order">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                   </button>
+                  {% endif %}
                 </div>
               </div>
             </article>
@@ -190,7 +197,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <p class="order-status">{% if table %}Ordering for table {{ table.number }}{% else %}Preview mode · No table selected{% endif %}</p>
+      <p class="order-status">{% if view_only %}Browsing table {{ table.number }}{% elif table %}Ordering for table {{ table.number }}{% else %}Preview mode · No table selected{% endif %}</p>
       <div class="order-body" id="order-body">
         <div class="order-empty" id="order-empty">
           <p class="empty-title">Your order is empty</p>
@@ -211,6 +218,9 @@
         {% elif can_place %}
           <p class="order-note">Placing this order saves it for your table. The kitchen is not notified automatically.</p>
           <button class="unavailable place-order" id="place-order" type="button" disabled>Place order</button>
+        {% elif view_only %}
+          <p class="order-note">Someone else is ordering for this table.</p>
+          <button class="unavailable" type="button" disabled>Ordering unavailable</button>
         {% else %}
           <p class="order-note">This is a sample menu. Online ordering is not connected yet, so no order will be sent to the kitchen.</p>
           <button class="unavailable" type="button" disabled>Ordering unavailable</button>
@@ -219,6 +229,18 @@
     </section>
   </div>
 
+  {% if table %}
+    <div class="scan-layer" id="scan-layer" hidden>
+      <section class="scan-card" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+        <h2 id="scan-title">Table {{ table.number }}</h2>
+        <div class="scan-code" id="scan-code" data-url="{{ scan_url }}"></div>
+        <p>Others can scan this to open the menu.</p>
+        <button class="call-waiter" type="button" id="close-scan">Close</button>
+      </section>
+    </div>
+  {% endif %}
+
+  <script src="{% static 'menu/qrcode.js' %}"></script>
   <script src="{% static 'menu/order.js' %}"></script>
 </body>
 </html>

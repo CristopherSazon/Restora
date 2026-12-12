@@ -128,7 +128,11 @@ def update_table(request, number):
         return JsonResponse({"error": "Choose a status for the table."}, status=400)
     table = get_object_or_404(Table, number=number)
     table.status = status
-    table.save(update_fields=["status"])
+    fields = ["status"]
+    if status in {Table.Status.READY, Table.Status.PAID, Table.Status.NEEDS_CLEANING}:
+        table.ordering_key = ""
+        fields.append("ordering_key")
+    table.save(update_fields=fields)
     return JsonResponse({"status": table.status, "label": table.get_status_display()})
 
 
@@ -163,7 +167,8 @@ def table_codes(request):
 def replace_table_codes(request):
     for table in Table.objects.all():
         table.token = new_token()
-        table.save(update_fields=["token"])
+        table.ordering_key = ""
+        table.save(update_fields=["token", "ordering_key"])
     return redirect("staff-table-codes")
 
 

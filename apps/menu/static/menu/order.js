@@ -199,4 +199,25 @@
       });
     });
   }
+
+  const scanButton = document.getElementById("scan-menu");
+  const scanLayer = document.getElementById("scan-layer");
+  const scanCode = document.getElementById("scan-code");
+  if (scanButton && scanLayer && scanCode && typeof qrcode === "function") {
+    const code = qrcode(0, "M");
+    code.addData(scanCode.dataset.url);
+    code.make();
+    scanCode.innerHTML = code.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: "QR code for this table" });
+    scanButton.addEventListener("click", function () {
+      scanLayer.hidden = false;
+    });
+    document.getElementById("close-scan").addEventListener("click", function () {
+      scanLayer.hidden = true;
+    });
+    scanLayer.addEventListener("click", function (event) {
+      if (event.target === scanLayer) {
+        scanLayer.hidden = true;
+      }
+    });
+  }
 })();

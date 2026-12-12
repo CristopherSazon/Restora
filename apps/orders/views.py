@@ -5,7 +5,8 @@ from django.views.decorators.http import require_POST
 
 from apps.orders.models import Order
 from apps.orders.services import PlaceOrderError, place_order, read_items
-from apps.tables.access import table_from_session
+from apps.tables.access import guest_can_order, table_from_session
+from apps.tables.models import Table
 
 STATUS_NOTE = {
     Order.Status.RECEIVED: (
@@ -22,6 +23,12 @@ def place(request):
     table = table_from_session(request)
     if table is None:
         return JsonResponse({"error": "Scan your table’s QR code."}, status=400)
+    if (
+        table.status in {Table.Status.READY, Table.Status.OCCUPIED}
+        and table.submitted_order() is None
+        and not guest_can_order(request, table)
+    ):
+        return JsonResponse({"error": "Someone else is ordering for this table."}, status=400)
     try:
         order = place_order(table.number, read_items(request.body))
     except PlaceOrderError as error:

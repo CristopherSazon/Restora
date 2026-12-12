@@ -155,6 +155,34 @@ svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-
 }
 .call-waiter:disabled { background: var(--card); color: var(--foreground); cursor: default; }
 
+.scan-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(37, 58, 47, 0.5);
+}
+.scan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  width: min(100%, 22rem);
+  padding: 1.4rem;
+  border-radius: 1rem;
+  background: var(--card);
+  text-align: center;
+}
+.scan-card h2 { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 400; }
+.scan-card p { margin: 0; color: var(--muted-foreground); font-size: 0.92rem; }
+.scan-layer[hidden] { display: none !important; }
+.scan-code svg { width: 14rem; height: 14rem; stroke: none; }
+.scan-code svg path { fill: var(--foreground); stroke: none; }
+.scan-code svg rect { fill: #fff; stroke: none; }
+
 .hero {
   display: none;
   overflow: hidden;

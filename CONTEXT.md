@@ -41,6 +41,7 @@ _Avoid_: Admin, user
 - **Staff** can open the home page and can see every placed **Order** and change its status.
 - **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
 - A **Guest** opens a **Table** by scanning that table's code. The code is unique to the **Table**. A table number in the address does not open it.
+- The first **Guest** to open a **Table** can add to an **Order** and place it. Other guests at that **Table** can browse the menu only. **Staff** release that hold by setting the table ready, paid, or needs cleaning.
 - **Staff** can replace every table code at close. The previous codes stop opening a **Table**.
 - Try demo opens a random **Table** that can take an **Order**.
 - A **Guest** at a **Table** can call a waiter. The order board then shows that the **Table** needs a waiter until **Staff** clears it.
