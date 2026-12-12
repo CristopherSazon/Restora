@@ -42,18 +42,38 @@ class StaffBoardTests(TestCase):
     def test_staff_sees_each_table_status(self):
         Table.objects.filter(number=2).update(status=Table.Status.OCCUPIED)
         Table.objects.filter(number=4).update(status=Table.Status.ORDER_PLACED)
-        Table.objects.filter(number=8).update(status=Table.Status.PAID)
+        preparing = _order(4)
+        preparing.status = Order.Status.PREPARING
+        preparing.save(update_fields=["status"])
+        served = _order(8)
+        served.status = Order.Status.COMPLETED
+        served.paid = True
+        served.save(update_fields=["status", "paid"])
+        done = _order(6)
+        done.status = Order.Status.COMPLETED
+        done.save(update_fields=["status"])
         Table.objects.filter(number=10).update(status=Table.Status.NEEDS_CLEANING)
         self.client.login(username="staff", password="restora")
 
-        tables = _tables_region(self.client.get("/staff/").content.decode())
+        body = self.client.get("/staff/").content.decode()
+        tables = _tables_region(body)
+        overview = _tables_html(body)
 
         self.assertEqual("2 Occupied", tables[1])
-        self.assertEqual("4 Order placed", tables[3])
+        self.assertEqual("4 Occupied", tables[3])
         self.assertEqual("6 Table ready", tables[5])
-        self.assertEqual("8 Paid", tables[7])
+        self.assertEqual("8 Table ready", tables[7])
         self.assertEqual("10 Needs cleaning", tables[9])
         self.assertEqual("1 Table ready", tables[0])
+        self.assertIn("Order preparing", _table_article(overview, 4))
+        self.assertIn("Order served", _table_article(overview, 6))
+        paid_table = _table_article(overview, 8)
+        self.assertNotIn("Order paid", paid_table)
+        self.assertNotIn("Order served", paid_table)
+        self.assertNotIn(">Paid<", paid_table)
+        self.assertIn("Paid", _ticket(body, served.public_number))
+        self.assertNotIn("Order placed", overview)
+        self.assertNotIn('value="paid"', overview)
 
     def test_a_missing_table_is_left_out_of_the_list(self):
         Table.objects.get(number=7).delete()
@@ -73,13 +93,15 @@ class StaffBoardTests(TestCase):
 
         body = self.client.get("/staff/").content.decode()
         region = _tables_html(body)
+        article = _table_article(region, 3)
 
         self.assertIn(order.public_number, body)
-        self.assertNotIn(order.public_number, region)
-        self.assertNotIn("<form", region)
-        self.assertNotIn("<button", region)
-        self.assertNotIn("href=", region)
-        self.assertEqual("3 Order placed", _tables_region(body)[2])
+        self.assertNotIn(order.public_number, article)
+        self.assertNotIn("<form", article)
+        self.assertNotIn("<button", article)
+        self.assertNotIn("href=", article)
+        self.assertEqual("3 Occupied", _tables_region(body)[2])
+        self.assertIn("Order received", article)
 
     def test_moving_an_order_leaves_the_table_status(self):
         order = _order(table=5)
@@ -90,10 +112,13 @@ class StaffBoardTests(TestCase):
             f"/staff/orders/{order.id}/",
             {"status": Order.Status.PREPARING},
         )
-        tables = _tables_region(self.client.get("/staff/").content.decode())
+        body = self.client.get("/staff/").content.decode()
+        tables = _tables_region(body)
 
         self.assertEqual(moved.status_code, 200)
-        self.assertEqual("5 Order placed", tables[4])
+        self.assertEqual(Table.objects.get(number=5).status, Table.Status.ORDER_PLACED)
+        self.assertEqual("5 Occupied", tables[4])
+        self.assertIn("Order preparing", _table_article(_tables_html(body), 5))
 
     def test_staff_can_mark_a_table_needs_cleaning(self):
         self.client.login(username="staff", password="restora")
@@ -135,12 +160,24 @@ class StaffBoardTests(TestCase):
         self.assertIn("2 ×", body)
         self.assertIn("Cafe Latte", body)
         self.assertIn("$10.00", body)
+        self.assertIn("Paid", body)
         self.assertNotIn("Ready for payment", body)
         self.assertNotIn("ready_for_payment", body)
 
-        cleared = self.client.post("/staff/tables/4/payment/")
-        self.assertRedirects(cleared, "/staff/")
-        self.assertFalse(Table.objects.get(number=4).needs_payment)
+        paid = self.client.post(f"/staff/orders/{order.id}/paid/")
+        self.assertEqual(paid.status_code, 200)
+        order.refresh_from_db()
+        table = Table.objects.get(number=4)
+        self.assertTrue(order.paid)
+        self.assertEqual(table.status, Table.Status.NEEDS_CLEANING)
+        self.assertFalse(table.needs_payment)
+        shown = self.client.get("/staff/").content.decode()
+        article = _table_article(_tables_html(shown), 4)
+        self.assertEqual("4 Needs cleaning", _tables_region(shown)[3])
+        self.assertIn("Order received", article)
+        self.assertNotIn("Order paid", article)
+        self.assertNotIn(">Paid<", article)
+        self.assertIn("Paid", _ticket(shown, order.public_number))
 
     def test_replacing_table_codes_retires_the_old_qr(self):
         token = Table.objects.get(number=3).token
@@ -182,6 +219,7 @@ class StaffBoardTests(TestCase):
         self.assertIn("Cancelled", body)
         self.assertIn(f"Table {order.table.number}", body)
         self.assertIn(order.public_number, body)
+        self.assertIn(f'id="order-sheet-{order.id}"', _ticket(body, order.public_number))
         self.assertIn("2 ×", body)
         self.assertIn("Cafe Latte", body)
         self.assertIn("Order board", body)
@@ -263,6 +301,13 @@ def _tables_html(body):
     rest = body[match.end():]
     following = re.search(r'<section class="kitchen"', rest)
     return rest[: following.start()] if following else rest
+
+
+def _table_article(html, number):
+    for article in re.findall(r"<article\b[^>]*>(.*?)</article>", html, flags=re.S):
+        if re.search(rf"<h3>\s*Table\s+{number}\s*</h3>", article):
+            return article
+    return ""
 
 
 def _tables_region(body):

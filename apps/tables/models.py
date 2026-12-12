@@ -12,7 +12,6 @@ class Table(models.Model):
         READY = "ready", "Table ready"
         OCCUPIED = "occupied", "Occupied"
         ORDER_PLACED = "order_placed", "Order placed"
-        PAID = "paid", "Paid"
         NEEDS_CLEANING = "needs_cleaning", "Needs cleaning"
 
     number = models.PositiveSmallIntegerField(unique=True)

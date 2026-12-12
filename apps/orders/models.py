@@ -17,6 +17,7 @@ class Order(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     table = models.ForeignKey(Table, related_name="orders", on_delete=models.PROTECT)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RECEIVED)
+    paid = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

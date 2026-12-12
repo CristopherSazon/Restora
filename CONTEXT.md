@@ -17,11 +17,11 @@ A grouping of menu items used to filter the menu. The set is Breakfast, Lunch, C
 _Avoid_: Tag, collection, section
 
 **Order**:
-The menu items a guest has selected. On the home page, each menu item appears on at most one line and the selection stays in the browser until the guest places it. A placed order is saved for one table, with a status of received, preparing, ready, completed, or cancelled.
+The menu items a guest has selected. On the home page, each menu item appears on at most one line and the selection stays in the browser until the guest places it. A placed order is saved for one table, with a status of received, preparing, ready, completed, or cancelled. Paying marks that order paid and sets the table to needs cleaning. Paid is not a table status.
 _Avoid_: Cart, basket, ticket
 
 **Table**:
-A numbered seat. It has exactly one status: ready, occupied, order placed, paid, or needs cleaning.
+A numbered seat. It has exactly one status: ready, occupied, order placed, or needs cleaning.
 _Avoid_: Session, check
 
 **Staff**:
@@ -43,7 +43,7 @@ _Avoid_: Admin, user
 - **Staff** can open the home page and can see every placed **Order** and change its status.
 - **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
 - A **Guest** opens a **Table** by scanning that table's code. The code is unique to the **Table**. A table number in the address does not open it. Scanning a ready **Table** sets it to occupied.
-- The first **Guest** to open a **Table** can add to an **Order** and place it. Other guests at that **Table** can browse the menu only. **Staff** release that hold by setting the table ready, paid, or needs cleaning.
+- The first **Guest** to open a **Table** can add to an **Order** and place it. Other guests at that **Table** can browse the menu only. **Staff** release that hold by setting the table ready or needs cleaning. Marking the order paid sets the table to needs cleaning.
 - **Staff** can replace every table code at close. The previous codes stop opening a **Table**.
 - Try demo opens a random **Table** that can take an **Order**.
 - A **Guest** at a **Table** can call a waiter. The order board then shows that the **Table** needs a waiter until **Staff** clears it.
@@ -65,5 +65,5 @@ _Avoid_: Admin, user
 - The home page mentions a **Table**. Resolved: scanning that table's code shows it. A table number in the address does not. Placing an **Order** sets it to order placed. No scanned table leaves ordering unavailable. Try demo opens a random table that can take an order.
 - Drinks is a **Category** with no **Menu items** in the current menu.
 - "Monitor the tables" means **Staff** see every **Table** and its status, and can change that status. Dragging an **Order** still does not change the **Table**.
-- Status labels on that list are Table ready, Occupied, Order placed, Paid, and Needs cleaning. The guest sentence lowercases the same status.
+- The table overview dropdown lists Table ready, Occupied, and Needs cleaning. An order shows under that dropdown as Order received, Order preparing, Order ready, or, once it is completed, Order served. A paid order shows Paid on the order, and then Order served is left off. Order placed stays a table status, but it is not listed there. The guest sentence lowercases the stored status.
 - "Ready for payment" is a guest signal on an order-placed **Table**, not a **Table** status.

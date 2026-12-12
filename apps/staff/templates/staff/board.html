@@ -57,7 +57,7 @@
             </div>
           </div>
         </div>
-        <ul class="status-totals" aria-label="Table status totals">
+        <ul class="status-totals" id="status-totals" aria-label="Table status totals">
           {% for item in table_counts %}
             <li>
               <span class="status-dot" data-status="{{ item.value }}" aria-hidden="true"></span>
@@ -65,19 +65,22 @@
             </li>
           {% endfor %}
         </ul>
-        <div class="table-list">
+        <div class="table-list" id="table-list">
           {% for table in tables %}
-            <article class="table-tile" data-status="{{ table.status }}">
+            <article class="table-tile" data-status="{{ table.overview_status }}">
               <div class="table-tile-head">
                 <h3>Table {{ table.number }}</h3>
-                <span class="status-dot" data-status="{{ table.status }}" aria-hidden="true"></span>
+                <span class="status-dot" data-status="{{ table.overview_status }}" aria-hidden="true"></span>
               </div>
               <label class="sr-only" for="table-status-{{ table.number }}">Status for table {{ table.number }}</label>
               <select id="table-status-{{ table.number }}" class="table-status" data-table="{{ table.number }}">
                 {% for value, label in status_choices %}
-                  <option value="{{ value }}" {% if table.status == value %}selected{% endif %}>{{ label }}</option>
+                  <option value="{{ value }}" {% if table.overview_status == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
               </select>
+              {% if table.kitchen_line %}
+                <p class="order-progress">{{ table.kitchen_line }}</p>
+              {% endif %}
               {% if table.needs_waiter %}
                 <form class="waiter-call" method="post" action="{% url 'staff-clear-waiter' table.number %}">
                   {% csrf_token %}
@@ -91,23 +94,10 @@
                   <button class="show-order" type="button" data-table="{{ table.number }}" aria-controls="payment-sheet">Show</button>
                 </div>
                 <template id="order-detail-{{ table.number }}">
-                  <p class="sheet-kicker">Table {{ table.number }}</p>
                   {% if table.payment_order %}
-                    <h2 id="payment-sheet-title">Order #{{ table.payment_order.public_number }}</h2>
-                    <p class="sheet-status">{{ table.payment_order.get_status_display }}</p>
-                    <ul class="sheet-lines">
-                      {% for line in table.payment_order.lines.all %}
-                        <li>
-                          <span><strong>{{ line.quantity }} ×</strong> {{ line.name }}</span>
-                          <span>${{ line.line_total|floatformat:2 }}</span>
-                        </li>
-                      {% endfor %}
-                    </ul>
-                    <div class="sheet-total">
-                      <span>Subtotal</span>
-                      <span>${{ table.payment_order.subtotal|floatformat:2 }}</span>
-                    </div>
+                    {% include "staff/order_detail.html" with order=table.payment_order %}
                   {% else %}
+                    <p class="sheet-kicker">Table {{ table.number }}</p>
                     <h2 id="payment-sheet-title">No order yet</h2>
                     <p>This table has not placed an order.</p>
                   {% endif %}
@@ -133,14 +123,13 @@
             </span>
             <div>
               <p class="kitchen-title">The kitchen at a glance</p>
-              <p>{{ active_count }} active order{{ active_count|pluralize }}</p>
+              <p id="active-count">{{ active_count }} active order{{ active_count|pluralize }}</p>
             </div>
           </div>
-          <button class="header-pill show-history" type="button" aria-pressed="false">Show history</button>
         </div>
-        <div class="board">
+        <div class="board" id="kitchen-board">
           {% for column in columns %}
-            <section class="column{% if column.history %} is-history{% endif %}" data-status="{{ column.value }}" aria-labelledby="column-{{ column.value }}">
+            <section class="column" data-status="{{ column.value }}" aria-labelledby="column-{{ column.value }}">
               <header class="column-head">
                 <div>
                   <h2 id="column-{{ column.value }}">{{ column.heading }}</h2>
@@ -157,6 +146,9 @@
                         <p class="ticket-number">Order #{{ order.public_number }}</p>
                         <h3>Table {{ order.table.number }}</h3>
                       </div>
+                      {% if order.paid %}
+                        <p class="ticket-paid">Paid</p>
+                      {% endif %}
                       <p class="ticket-time">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg>
                         {{ order.created_at|time:"g:i A" }}
@@ -176,6 +168,9 @@
                     {% if column.value == 'received' %}
                       <button class="ticket-action ticket-cancel" type="button" data-status="cancelled">Cancel order</button>
                     {% endif %}
+                    <template id="order-sheet-{{ order.id }}">
+                      {% include "staff/order_detail.html" with order=order %}
+                    </template>
                   </article>
                 {% endfor %}
               </div>

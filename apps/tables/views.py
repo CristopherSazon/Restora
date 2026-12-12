@@ -39,6 +39,9 @@ def request_payment(request, number):
         return HttpResponseBadRequest("Scan your table’s QR code.")
     if table.status != Table.Status.ORDER_PLACED:
         return HttpResponseBadRequest("This table has not placed an order.")
+    latest = table.orders.first()
+    if latest is not None and latest.paid:
+        return HttpResponseBadRequest("This order is already paid.")
     table.needs_payment = True
     table.save(update_fields=["needs_payment"])
     return redirect("home")

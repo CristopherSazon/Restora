@@ -315,8 +315,6 @@
   box-shadow: inset 0 0 0 2px var(--primary);
 }
 
-.status-dot[data-status="paid"] { background: var(--foreground); }
-
 .status-dot[data-status="needs_cleaning"] { background: var(--muted-foreground); }
 
 .table-list {
@@ -338,6 +336,12 @@
 .table-tile h3 { font-size: 1.25rem; }
 
 .table-status { width: 100%; margin: 0; cursor: pointer; }
+
+.order-progress {
+  margin: -0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 
 .waiter-call {
   display: flex;
@@ -437,6 +441,21 @@
   font-weight: 700;
 }
 
+.mark-paid {
+  margin-top: 1.5rem;
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mark-paid:disabled { background: var(--muted); color: var(--muted-foreground); cursor: default; }
+
 .kitchen-head { align-items: center; }
 
 .kitchen-title {
@@ -460,10 +479,6 @@
   border-radius: 1rem;
   background: var(--muted);
 }
-
-.column.is-history { display: none; }
-
-body.show-history .column.is-history { display: flex; }
 
 .column.is-over { outline: 2px solid var(--primary); }
 
@@ -505,6 +520,12 @@ body.show-history .column.is-history { display: flex; }
 .ticket:active { cursor: grabbing; }
 
 .ticket-head { align-items: flex-start; }
+
+.ticket-paid {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
 
 .ticket-number {
   margin: 0;

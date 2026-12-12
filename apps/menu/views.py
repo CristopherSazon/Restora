@@ -18,6 +18,7 @@ ACCEPTING = {Table.Status.READY, Table.Status.OCCUPIED}
 def home(request):
     table = table_from_session(request)
     submitted_order = table.submitted_order() if table is not None else None
+    latest_order = table.orders.first() if table is not None else None
     staff = request.user.is_authenticated and request.user.is_staff
     can_place = table is not None and guest_can_order(request, table)
     return render(
@@ -28,6 +29,7 @@ def home(request):
             "items": menu_items(),
             "table": table,
             "submitted_order": submitted_order,
+            "order_paid": latest_order.paid if latest_order is not None else False,
             "staff": staff,
             "can_place": can_place,
             "view_only": table is not None and not staff and submitted_order is None and not can_place and table.status in ACCEPTING,

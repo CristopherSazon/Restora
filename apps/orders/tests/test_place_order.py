@@ -89,7 +89,7 @@ class PlaceOrderTests(TestCase):
 
     def test_a_table_that_already_ordered_cannot_place_another(self):
         table = Table.objects.get(number=4)
-        table.status = Table.Status.PAID
+        table.status = Table.Status.ORDER_PLACED
         table.save()
         latte = MenuItem.objects.get(name="Cafe Latte")
         _scan(self.client, 4)
@@ -103,7 +103,7 @@ class PlaceOrderTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Order.objects.exists())
         table.refresh_from_db()
-        self.assertEqual(table.status, Table.Status.PAID)
+        self.assertEqual(table.status, Table.Status.ORDER_PLACED)
 
     def test_unknown_order_page_says_unavailable(self):
         response = self.client.get("/order/997b25b3-40d2-47ae-aeb1-daa9d60b4aa4/")

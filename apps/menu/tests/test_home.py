@@ -86,7 +86,7 @@ class HomePageTests(TestCase):
         self.assertEqual(Table.objects.get(number=12).status, Table.Status.OCCUPIED)
 
     def test_try_demo_opens_a_table_that_can_take_an_order(self):
-        Table.objects.exclude(number=7).update(status=Table.Status.PAID)
+        Table.objects.exclude(number=7).update(status=Table.Status.ORDER_PLACED)
 
         opened = self.client.get("/demo/")
         self.assertRedirects(opened, "/")
@@ -162,6 +162,13 @@ class HomePageTests(TestCase):
         self.assertRedirects(response, "/")
         self.assertTrue(Table.objects.get(number=12).needs_payment)
         self.assertContains(self.client.get("/"), "Payment requested")
+
+        Order.objects.create(table=Table.objects.get(number=12), paid=True)
+        Table.objects.filter(number=12).update(needs_payment=False)
+        settled = self.client.get("/").content.decode()
+        self.assertNotIn("Pay now", settled)
+        self.assertNotIn("Payment requested", settled)
+        self.assertEqual(self.client.post("/tables/12/payment/").status_code, 400)
 
     def test_staff_can_open_the_menu_but_cannot_place_an_order(self):
         self.client.login(username="staff", password="restora")

@@ -1,0 +1,21 @@
+<p class="sheet-kicker">Table {{ order.table.number }}</p>
+<h2 id="payment-sheet-title">Order #{{ order.public_number }}</h2>
+<p class="sheet-status">{{ order.get_status_display }}</p>
+{% if order.paid %}
+  <p class="sheet-status">Paid</p>
+{% endif %}
+<ul class="sheet-lines">
+  {% for line in order.lines.all %}
+    <li>
+      <span><strong>{{ line.quantity }} ×</strong> {{ line.name }}</span>
+      <span>${{ line.line_total|floatformat:2 }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<div class="sheet-total">
+  <span>Subtotal</span>
+  <span>${{ order.subtotal|floatformat:2 }}</span>
+</div>
+{% if not order.paid %}
+  <button class="mark-paid" type="button" data-order="{{ order.id }}">Paid</button>
+{% endif %}

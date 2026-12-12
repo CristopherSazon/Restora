@@ -55,6 +55,19 @@ def _safe_next(request):
     return ""
 
 
+OVERVIEW_STATUSES = (
+    Table.Status.READY,
+    Table.Status.OCCUPIED,
+    Table.Status.NEEDS_CLEANING,
+)
+KITCHEN_LINE = {
+    Order.Status.RECEIVED: "Order received",
+    Order.Status.PREPARING: "Order preparing",
+    Order.Status.READY: "Order ready",
+    Order.Status.COMPLETED: "Order served",
+}
+
+
 COLUMN_COPY = {
     Order.Status.RECEIVED: ("Received", "Waiting to be started", Order.Status.PREPARING, "Start preparing"),
     Order.Status.PREPARING: ("Preparing", "Being made with care", Order.Status.READY, "Mark as ready"),
@@ -73,9 +86,24 @@ def board(request):
     open_statuses = {"received", "preparing", "ready"}
     for table in tables:
         table_orders = list(table.orders.all())
-        table.payment_order = next(
+        open_order = next(
             (order for order in table_orders if order.status in open_statuses),
-            table_orders[0] if table_orders else None,
+            None,
+        )
+        shown_order = open_order or (table_orders[0] if table_orders else None)
+        table.payment_order = shown_order
+        kitchen_line = KITCHEN_LINE.get(shown_order.status, "") if shown_order else ""
+        if (
+            shown_order is not None
+            and shown_order.paid
+            and shown_order.status == Order.Status.COMPLETED
+        ):
+            kitchen_line = ""
+        table.kitchen_line = kitchen_line
+        table.overview_status = (
+            Table.Status.OCCUPIED
+            if table.status == Table.Status.ORDER_PLACED
+            else table.status
         )
     columns = []
     for status in Order.Status:
@@ -95,9 +123,9 @@ def board(request):
         {
             "value": status.value,
             "label": status.label,
-            "count": sum(table.status == status.value for table in tables),
+            "count": sum(table.overview_status == status.value for table in tables),
         }
-        for status in Table.Status
+        for status in OVERVIEW_STATUSES
     ]
     active_count = sum(len(column["orders"]) for column in columns if not column["history"])
     return render(
@@ -108,7 +136,7 @@ def board(request):
             "tables": tables,
             "table_counts": table_counts,
             "active_count": active_count,
-            "status_choices": Table.Status.choices,
+            "status_choices": [(status.value, status.label) for status in OVERVIEW_STATUSES],
         },
     )
 
@@ -129,6 +157,20 @@ def move_order(request, order_id):
 
 @staff_required
 @require_POST
+def mark_order_paid(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+    order.paid = True
+    order.save(update_fields=["paid"])
+    table = order.table
+    table.status = Table.Status.NEEDS_CLEANING
+    table.needs_payment = False
+    table.ordering_key = ""
+    table.save(update_fields=["status", "needs_payment", "ordering_key"])
+    return JsonResponse({"paid": True})
+
+
+@staff_required
+@require_POST
 def update_table(request, number):
     status = request.POST.get("status", "")
     if status not in Table.Status.values:
@@ -136,7 +178,7 @@ def update_table(request, number):
     table = get_object_or_404(Table, number=number)
     table.status = status
     fields = ["status"]
-    if status in {Table.Status.READY, Table.Status.PAID, Table.Status.NEEDS_CLEANING}:
+    if status in {Table.Status.READY, Table.Status.NEEDS_CLEANING}:
         table.ordering_key = ""
         fields.append("ordering_key")
     table.save(update_fields=fields)
