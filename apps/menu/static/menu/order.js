@@ -110,6 +110,7 @@
     document.body.classList.toggle("order-open", open);
     renderOrder();
     if (open) {
+      setAskOpen(false);
       closeButton.focus();
     }
   }
@@ -210,29 +211,38 @@
   const askForm = document.getElementById("ask-menu");
   const askInput = document.getElementById("ask-input");
   const askLog = document.getElementById("ask-log");
-  const askLauncher = document.querySelector(".ask-launcher");
+  const askLaunchers = Array.from(document.querySelectorAll(".ask-launcher"));
   const askPanel = document.getElementById("ask-panel");
   const thread = [];
-  if (askLauncher && askPanel) {
-    askLauncher.addEventListener("click", function () {
-      const open = askPanel.hidden;
-      askPanel.hidden = !open;
-      askLauncher.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) {
-        askInput.focus();
-      }
+  function setAskOpen(open) {
+    askPanel.hidden = !open;
+    askLaunchers.forEach(function (launcher) {
+      launcher.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  function visibleLauncher() {
+    return askLaunchers.find(function (launcher) { return launcher.offsetParent; }) || askLaunchers[0];
+  }
+  if (askLaunchers.length && askPanel) {
+    askLaunchers.forEach(function (launcher) {
+      launcher.addEventListener("click", function () {
+        const open = askPanel.hidden;
+        setAskOpen(open);
+        if (open) {
+          askInput.focus();
+        }
+      });
     });
     askPanel.querySelector(".ask-close").addEventListener("click", function () {
-      askPanel.hidden = true;
-      askLauncher.setAttribute("aria-expanded", "false");
+      setAskOpen(false);
+      visibleLauncher().focus();
     });
     askPanel.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        askPanel.hidden = true;
-        askLauncher.setAttribute("aria-expanded", "false");
-        askLauncher.focus();
+        setAskOpen(false);
+        visibleLauncher().focus();
       }
     });
   }
@@ -299,8 +309,6 @@
       const body = serverBody("");
       body.appendChild(pairingRow(payload.pairing));
       thread.push({ role: "assistant", content: "Try " + payload.pairing.name });
-      askPanel.hidden = false;
-      askLauncher.setAttribute("aria-expanded", "true");
       return;
     }
     pending.replaceChildren();

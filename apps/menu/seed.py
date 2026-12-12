@@ -29,6 +29,49 @@ ITEMS = (
 )
 
 
+# Photos are Wikimedia Commons files, saved with the app. See the file title for the author and license.
+SHARING = (
+    (20, Decimal("10.00"), 4, "Garlic Fried Rice", "Day-old rice fried with garlic. Feeds 4.", "menu/garlic-fried-rice.webp"),
+    (21, Decimal("16.00"), 6, "Lumpiang Shanghai", "Crisp pork and vegetable spring rolls. Feeds 6.", "menu/lumpiang-shanghai.webp"),
+    (22, Decimal("22.00"), 6, "Pancit Canton", "Egg noodles stir-fried with pork, shrimp, and vegetables. Feeds 6.", "menu/pancit-canton.webp"),
+    (23, Decimal("24.00"), 6, "Pancit Palabok", "Rice noodles in shrimp sauce with egg, tinapa, and chicharon. Feeds 6.", "menu/pancit-palabok.webp"),
+    (24, Decimal("28.00"), 4, "Chicken Adobo", "Chicken braised in soy sauce, vinegar, garlic, and bay leaf. Feeds 4.", "menu/chicken-adobo.webp"),
+    (25, Decimal("26.00"), 4, "Pork Adobo", "Pork belly braised in soy sauce, vinegar, garlic, and peppercorn. Feeds 4.", "menu/pork-adobo.webp"),
+    (26, Decimal("24.00"), 4, "Bicol Express", "Pork in coconut milk with chili and shrimp paste. Feeds 4.", "menu/bicol-express.webp"),
+    (27, Decimal("34.00"), 4, "Lechon Kawali", "Deep-fried pork belly with crisp skin, served with a vinegar dip. Feeds 4.", "menu/lechon-kawali.webp"),
+    (28, Decimal("32.00"), 4, "Inihaw na Liempo", "Grilled pork belly with a soy, vinegar, and calamansi dip. Feeds 4.", "menu/inihaw-na-liempo.webp"),
+    (29, Decimal("30.00"), 6, "Sinigang na Baboy", "Pork, radish, eggplant, and kangkong in sour tamarind broth. Feeds 6.", "menu/sinigang-na-baboy.webp"),
+    (30, Decimal("36.00"), 6, "Kare-Kare", "Oxtail, eggplant, and string beans in peanut sauce, with shrimp paste on the side. Feeds 6.", "menu/kare-kare.webp"),
+    (31, Decimal("34.00"), 6, "Beef Caldereta", "Beef stewed with tomato, potato, carrot, bell pepper, and olives. Feeds 6.", "menu/beef-caldereta.webp"),
+    (32, Decimal("48.00"), 8, "Crispy Pata", "Deep-fried pork knuckle for the center of the table. Feeds 8.", "menu/crispy-pata.webp"),
+    (33, Decimal("20.00"), 4, "Pinakbet", "Squash, eggplant, bitter melon, and long beans sautéed with shrimp paste. Feeds 4.", "menu/pinakbet.webp"),
+    (34, Decimal("18.00"), 4, "Laing", "Taro leaves simmered in coconut milk with chili and shrimp paste. Feeds 4.", "menu/laing.webp"),
+    (35, Decimal("12.00"), 4, "Ensaladang Talong", "Roasted eggplant with tomato, onion, and salted egg. Feeds 4.", "menu/ensaladang-talong.webp"),
+)
+
+
+def load_sharing(apps, schema_editor):
+    MenuCategory = apps.get_model("menu", "MenuCategory")
+    MenuItem = apps.get_model("menu", "MenuItem")
+    category, _ = MenuCategory.objects.get_or_create(
+        name="For sharing",
+        defaults={"position": 6},
+    )
+    for order, price, serves, name, description, photo in SHARING:
+        MenuItem.objects.get_or_create(
+            name=name,
+            defaults={
+                "display_order": order,
+                "category": category,
+                "price": price,
+                "badge": f"FEEDS {serves}",
+                "description": description,
+                "photo": photo,
+                "serves": serves,
+            },
+        )
+
+
 def load_menu(apps, schema_editor):
     MenuCategory = apps.get_model("menu", "MenuCategory")
     MenuItem = apps.get_model("menu", "MenuItem")

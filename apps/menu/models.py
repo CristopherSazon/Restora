@@ -24,6 +24,7 @@ class MenuItem(models.Model):
     badge = models.CharField(max_length=40, blank=True)
     display_order = models.PositiveSmallIntegerField()
     photo = models.CharField(max_length=120)
+    serves = models.PositiveSmallIntegerField(default=1)
 
     class Meta:
         ordering = ["display_order"]

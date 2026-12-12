@@ -46,6 +46,8 @@ def pairs_with(item, added):
         return True
     if item.id == added.id:
         return False
+    if added.category == "For sharing":
+        return item.category == "For sharing"
     if added.category in DRINKS:
         return item.category not in DRINKS
     return item.category in SIDES

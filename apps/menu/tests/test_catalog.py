@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 
 from apps.menu.catalog import categories, menu_items
+from apps.menu.seed import SHARING
 
 
 class MenuCatalogTests(TestCase):
@@ -11,7 +12,7 @@ class MenuCatalogTests(TestCase):
 
         self.assertEqual(
             [category.name for category in found],
-            ["Breakfast", "Lunch", "Coffee", "Drinks", "Pastries"],
+            ["Breakfast", "Lunch", "Coffee", "Drinks", "Pastries", "For sharing"],
         )
         drinks = next(category for category in found if category.name == "Drinks")
         self.assertEqual(list(drinks.menu_items), [])
@@ -36,6 +37,10 @@ class MenuCatalogTests(TestCase):
                 ("Tomato Soup & Grilled Cheese", "Lunch", Decimal("15.00"), None),
                 ("Pesto Pasta", "Lunch", Decimal("16.00"), None),
                 ("Falafel Salad", "Lunch", Decimal("15.00"), None),
+                *[
+                    (name, "For sharing", price, f"FEEDS {serves}")
+                    for _, price, serves, name, _description, _photo in SHARING
+                ],
             ],
         )
 

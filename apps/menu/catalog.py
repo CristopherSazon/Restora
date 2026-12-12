@@ -19,6 +19,7 @@ class Item:
     badge: str | None
     display_order: int
     photo: str
+    serves: int
 
 
 def categories():
@@ -46,4 +47,5 @@ def _item(item):
         badge=item.badge or None,
         display_order=item.display_order,
         photo=item.photo,
+        serves=item.serves,
     )

@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import Client, TestCase
@@ -130,6 +131,56 @@ class MenuAssistantTests(TestCase):
         self.assertEqual(len(seen["turns"][2]["content"]), 400)
         self.assertEqual(seen["turns"][-1], {"role": "user", "content": "the second one"})
         self.assertNotIn("system", [turn["role"] for turn in seen["turns"]])
+
+    def test_a_budget_and_a_headcount_set_a_meal_the_party_can_share(self):
+        _scan(self.client, 6)
+        self.client.get("/")
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "for 6 people, budget $80"}),
+                content_type="application/json",
+            )
+
+        complete.assert_not_called()
+        body = response.json()
+        self.assertEqual(response.status_code, 200)
+        rice = next(line for line in body["add"] if line["name"] == "Garlic Fried Rice")
+        self.assertEqual(rice["quantity"], 2)
+        for line in body["add"]:
+            item = MenuItem.objects.get(name=line["name"])
+            self.assertGreaterEqual(item.serves * line["quantity"], 6)
+        total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
+        self.assertLessEqual(total, Decimal("80.00"))
+        self.assertGreater(total, Decimal("0"))
+
+    def test_a_budget_that_cannot_feed_the_party_is_refused(self):
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({"message": "for 6 people, budget $15"}),
+            content_type="application/json",
+        )
+        body = response.json()
+        self.assertIn("over $15.00", body["reply"])
+        self.assertEqual(body["add"], [])
+
+    def test_a_sharing_dish_pairs_with_another_tray(self):
+        adobo = MenuItem.objects.get(name="Chicken Adobo")
+        rice = MenuItem.objects.get(name="Garlic Fried Rice")
+        _scan(self.client, 6)
+        self.client.get("/")
+        with patch("apps.menu.ai.order_assistant.complete", return_value=json.dumps({
+            "reply": "Rice for the adobo.",
+            "picks": [],
+            "add": [],
+            "pairing": {"id": rice.id, "reason": "the tray needs rice"},
+        })):
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"added": adobo.id}),
+                content_type="application/json",
+            )
+        self.assertEqual(response.json()["pairing"]["name"], "Garlic Fried Rice")
 
     def test_the_answer_stays_inside_the_menu_text(self):
         text = instructions(menu_items(), False, None)
