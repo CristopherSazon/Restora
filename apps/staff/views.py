@@ -113,6 +113,8 @@ def move_order(request, order_id):
     if status not in Order.Status.values:
         return JsonResponse({"error": "Choose a column on the board."}, status=400)
     order = get_object_or_404(Order, id=order_id)
+    if status == Order.Status.CANCELLED and order.status != Order.Status.RECEIVED:
+        return JsonResponse({"error": "Only a received order can be cancelled."}, status=400)
     order.status = status
     order.save(update_fields=["status"])
     return JsonResponse({"status": order.status, "label": order.get_status_display()})

@@ -25,7 +25,7 @@ A numbered seat. It has exactly one status: ready, occupied, order placed, paid,
 _Avoid_: Session, check
 
 **Staff**:
-A person who signs in to see the home page, every table with its status, and the board of placed orders. Staff can move an order across received, preparing, ready, completed, or cancelled, and can set a table's status. Staff cannot place an order.
+A person who signs in to see the home page, every table with its status, and the board of placed orders. Staff can move an order from received through preparing and ready to completed, and can cancel it only while it is received. Staff can set a table's status. Staff cannot place an order.
 _Avoid_: Admin, user
 
 ## Relationships

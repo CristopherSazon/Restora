@@ -176,6 +176,33 @@ class StaffBoardTests(TestCase):
         self.assertIn("Staff cannot place an order.", response.json()["error"])
         self.assertFalse(Order.objects.exists())
 
+    def test_only_a_received_order_can_be_cancelled(self):
+        received = _order(table=3)
+        preparing = _order(table=4)
+        preparing.status = Order.Status.PREPARING
+        preparing.save(update_fields=["status"])
+        self.client.login(username="staff", password="restora")
+
+        body = self.client.get("/staff/").content.decode()
+        self.assertIn("Cancel order", _ticket(body, received.public_number))
+        self.assertNotIn("Cancel order", _ticket(body, preparing.public_number))
+
+        cancelled = self.client.post(
+            f"/staff/orders/{received.id}/",
+            {"status": Order.Status.CANCELLED},
+        )
+        self.assertEqual(cancelled.status_code, 200)
+        received.refresh_from_db()
+        self.assertEqual(received.status, Order.Status.CANCELLED)
+
+        refused = self.client.post(
+            f"/staff/orders/{preparing.id}/",
+            {"status": Order.Status.CANCELLED},
+        )
+        self.assertEqual(refused.status_code, 400)
+        preparing.refresh_from_db()
+        self.assertEqual(preparing.status, Order.Status.PREPARING)
+
     def test_staff_moves_an_order_to_preparing(self):
         order = _order(table=5)
         self.client.login(username="staff", password="restora")
@@ -220,6 +247,13 @@ def _tables_region(body):
         label = re.search(r"<option[^>]*\bselected\b[^>]*>([^<]+)", article).group(1).strip()
         pairs.append(f"{number} {label}")
     return pairs
+
+
+def _ticket(body, public_number):
+    for article in re.findall(r"<article\b[^>]*>(.*?)</article>", body, flags=re.S):
+        if public_number in article:
+            return article
+    return ""
 
 
 def _order(table):
