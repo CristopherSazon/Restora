@@ -50,3 +50,17 @@ class HomePageTests(TestCase):
         self.assertIn("Ordering for table 12", body)
         self.assertIn("Place order", body)
         self.assertNotIn("No table detected", body)
+
+    def test_staff_can_open_the_menu_but_cannot_place_an_order(self):
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.get("/?table=12")
+        body = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("You're at table 12", body)
+        self.assertIn("Good food,", body)
+        self.assertIn("Staff can browse the menu.", body)
+        self.assertIn("Ordering unavailable", body)
+        self.assertIn('href="/staff/"', body)
+        self.assertNotIn("Place order", body)

@@ -26,6 +26,7 @@
           <a href="#about">Our story</a>
         </nav>
         <div class="header-actions">
+          {% if staff %}<a class="demo-link" href="{% url 'staff-board' %}">Orders</a>{% endif %}
           <p class="preview-pill"><span class="preview-dot" aria-hidden="true"></span>Preview mode</p>
           <button class="icon-button" type="button" id="open-order" aria-label="Open your order, 0 items">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
@@ -40,7 +41,9 @@
         <div>
           {% if table %}
             <p class="banner-title">You're at table {{ table.number }}</p>
-            {% if submitted_order %}
+            {% if staff %}
+              <p class="banner-copy">Staff can browse the menu. Ordering is for guests.</p>
+            {% elif submitted_order %}
               <p class="banner-copy">Order #{{ submitted_order.public_number }} · {{ submitted_order.get_status_display }}</p>
             {% elif can_place %}
               <p class="banner-copy">Make yourself at home.</p>
@@ -181,7 +184,10 @@
       <div class="order-foot" id="order-foot" hidden>
         <div class="subtotal"><span>Subtotal</span><span id="order-subtotal">$0.00</span></div>
         {% csrf_token %}
-        {% if submitted_order %}
+        {% if staff %}
+          <p class="order-note">Staff can browse the menu. Ordering is for guests.</p>
+          <button class="unavailable" type="button" disabled>Ordering unavailable</button>
+        {% elif submitted_order %}
           <p class="order-note">This table already has a submitted order.</p>
           <a class="unavailable place-order" href="{% url 'order' submitted_order.id %}">View your order</a>
         {% elif can_place %}

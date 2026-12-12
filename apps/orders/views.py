@@ -16,6 +16,8 @@ STATUS_NOTE = {
 
 @require_POST
 def place(request):
+    if request.user.is_authenticated and request.user.is_staff:
+        return JsonResponse({"error": "Staff cannot place an order."}, status=400)
     try:
         table_number, items = read_payload(request.body)
         order = place_order(table_number, items)

@@ -1,8 +1,10 @@
+import json
 from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 
+from apps.menu.models import MenuItem
 from apps.orders.models import Order, OrderLine
 from apps.tables.models import Table
 
@@ -40,6 +42,21 @@ class StaffBoardTests(TestCase):
         self.assertIn(order.public_number, body)
         self.assertIn("2 × Cafe Latte", body)
         self.assertIn("$10.00", body)
+        self.assertIn('href="/"', body)
+
+    def test_staff_cannot_place_an_order_from_the_menu(self):
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.post(
+            "/orders/",
+            data=json.dumps({"table": 12, "items": [{"id": latte.id, "quantity": 1}]}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Staff cannot place an order.", response.json()["error"])
+        self.assertFalse(Order.objects.exists())
 
     def test_staff_moves_an_order_to_preparing(self):
         order = _order(table=5)

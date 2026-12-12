@@ -58,6 +58,8 @@
 
 .login-submit { width: 100%; margin-top: 0.4rem; text-align: center; }
 
+.board-actions { display: flex; align-items: center; gap: 1.25rem; }
+
 .board-bar {
   width: min(90rem, calc(100% - 2rem));
   height: 4rem;
