@@ -83,6 +83,7 @@ class HomePageTests(TestCase):
         self.assertIn(f"/t/{Table.objects.get(number=12).token}/", body)
         self.assertNotIn("Pay now", body)
         self.assertNotIn("No table detected", body)
+        self.assertEqual(Table.objects.get(number=12).status, Table.Status.OCCUPIED)
 
     def test_try_demo_opens_a_table_that_can_take_an_order(self):
         Table.objects.exclude(number=7).update(status=Table.Status.PAID)
@@ -94,6 +95,7 @@ class HomePageTests(TestCase):
         self.assertIn("You're at table 7", body)
         self.assertIn("Place order", body)
         self.assertNotIn("No table detected", body)
+        self.assertEqual(Table.objects.get(number=7).status, Table.Status.OCCUPIED)
 
     def test_only_the_first_guest_can_add_and_place_an_order(self):
         _scan(self.client, 5)

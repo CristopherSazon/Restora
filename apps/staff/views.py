@@ -69,7 +69,14 @@ def board(request):
     orders = list(
         Order.objects.select_related("table").prefetch_related("lines").order_by("created_at")
     )
-    tables = list(Table.objects.all())
+    tables = list(Table.objects.prefetch_related("orders__lines"))
+    open_statuses = {"received", "preparing", "ready"}
+    for table in tables:
+        table_orders = list(table.orders.all())
+        table.payment_order = next(
+            (order for order in table_orders if order.status in open_statuses),
+            table_orders[0] if table_orders else None,
+        )
     columns = []
     for status in Order.Status:
         heading, note, advance, advance_label = COLUMN_COPY[status]

@@ -82,6 +82,42 @@
     });
   });
 
+  const paymentSheet = document.getElementById("payment-sheet");
+  const paymentBody = document.getElementById("payment-sheet-body");
+  function closePayment() {
+    if (!paymentSheet) {
+      return;
+    }
+    paymentSheet.hidden = true;
+    paymentBody.replaceChildren();
+  }
+  document.querySelectorAll(".show-order").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const detail = document.getElementById("order-detail-" + button.dataset.table);
+      if (!detail) {
+        return;
+      }
+      paymentBody.replaceChildren(detail.content.cloneNode(true));
+      paymentSheet.hidden = false;
+    });
+  });
+  const closePaymentButton = document.getElementById("close-payment");
+  if (closePaymentButton) {
+    closePaymentButton.addEventListener("click", closePayment);
+  }
+  if (paymentSheet) {
+    paymentSheet.addEventListener("click", function (event) {
+      if (event.target === paymentSheet) {
+        closePayment();
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !paymentSheet.hidden) {
+        closePayment();
+      }
+    });
+  }
+
   const historyButton = document.querySelector(".show-history");
   if (historyButton) {
     historyButton.addEventListener("click", function () {

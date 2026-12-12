@@ -86,16 +86,44 @@
                 </form>
               {% endif %}
               {% if table.needs_payment %}
-                <form class="waiter-call" method="post" action="{% url 'staff-clear-payment' table.number %}">
-                  {% csrf_token %}
-                  <span>Ready for payment</span>
-                  <button type="submit">Clear</button>
-                </form>
+                <div class="waiter-call">
+                  <span>For payment</span>
+                  <button class="show-order" type="button" data-table="{{ table.number }}" aria-controls="payment-sheet">Show</button>
+                </div>
+                <template id="order-detail-{{ table.number }}">
+                  <p class="sheet-kicker">Table {{ table.number }}</p>
+                  {% if table.payment_order %}
+                    <h2 id="payment-sheet-title">Order #{{ table.payment_order.public_number }}</h2>
+                    <p class="sheet-status">{{ table.payment_order.get_status_display }}</p>
+                    <ul class="sheet-lines">
+                      {% for line in table.payment_order.lines.all %}
+                        <li>
+                          <span><strong>{{ line.quantity }} ×</strong> {{ line.name }}</span>
+                          <span>${{ line.line_total|floatformat:2 }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    <div class="sheet-total">
+                      <span>Subtotal</span>
+                      <span>${{ table.payment_order.subtotal|floatformat:2 }}</span>
+                    </div>
+                  {% else %}
+                    <h2 id="payment-sheet-title">No order yet</h2>
+                    <p>This table has not placed an order.</p>
+                  {% endif %}
+                </template>
               {% endif %}
             </article>
           {% endfor %}
         </div>
       </section>
+
+      <div class="payment-sheet" id="payment-sheet" hidden>
+        <section class="payment-panel" role="dialog" aria-modal="true" aria-label="Order details">
+          <button class="sheet-close" type="button" id="close-payment">Close</button>
+          <div id="payment-sheet-body"></div>
+        </section>
+      </div>
 
       <section class="kitchen" aria-label="Orders">
         <div class="kitchen-head">

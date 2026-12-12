@@ -15,6 +15,9 @@ def table_from_session(request):
 
 def remember_table(request, table):
     request.session[SESSION_KEY] = table.token
+    if table.status == Table.Status.READY:
+        table.status = Table.Status.OCCUPIED
+        table.save(update_fields=["status"])
 
 
 def guest_can_order(request, table):

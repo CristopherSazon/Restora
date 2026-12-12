@@ -127,8 +127,15 @@ class StaffBoardTests(TestCase):
         )
         self.client.login(username="staff", password="restora")
 
+        order = _order(4)
         body = self.client.get("/staff/").content.decode()
-        self.assertIn("Ready for payment", body)
+        self.assertIn("For payment", body)
+        self.assertIn("Show", body)
+        self.assertIn(f"Order #{order.public_number}", body)
+        self.assertIn("2 ×", body)
+        self.assertIn("Cafe Latte", body)
+        self.assertIn("$10.00", body)
+        self.assertNotIn("Ready for payment", body)
         self.assertNotIn("ready_for_payment", body)
 
         cleared = self.client.post("/staff/tables/4/payment/")
