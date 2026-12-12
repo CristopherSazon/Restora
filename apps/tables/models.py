@@ -1,4 +1,10 @@
+import secrets
+
 from django.db import models
+
+
+def new_token():
+    return secrets.token_urlsafe(16)
 
 
 class Table(models.Model):
@@ -10,6 +16,7 @@ class Table(models.Model):
         NEEDS_CLEANING = "needs_cleaning", "Needs cleaning"
 
     number = models.PositiveSmallIntegerField(unique=True)
+    token = models.CharField(max_length=32, unique=True, default=new_token)
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

@@ -3,7 +3,7 @@ import re
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import Client, TestCase
 
 from apps.menu.models import MenuItem
 from apps.orders.models import Order, OrderLine
@@ -134,6 +134,25 @@ class StaffBoardTests(TestCase):
         cleared = self.client.post("/staff/tables/4/payment/")
         self.assertRedirects(cleared, "/staff/")
         self.assertFalse(Table.objects.get(number=4).needs_payment)
+
+    def test_replacing_table_codes_retires_the_old_qr(self):
+        token = Table.objects.get(number=3).token
+        self.client.get(f"/t/{token}/")
+        self.assertIn("You're at table 3", self.client.get("/").content.decode())
+
+        staff = Client()
+        staff.login(username="staff", password="restora")
+        page = staff.get("/staff/tables/codes/")
+        self.assertContains(page, f"/t/{token}/")
+        replaced = staff.post("/staff/tables/codes/replace/")
+        self.assertRedirects(replaced, "/staff/tables/codes/")
+        self.assertNotEqual(Table.objects.get(number=3).token, token)
+
+        self.client.get(f"/t/{token}/")
+        self.assertIn("No table detected", self.client.get("/").content.decode())
+        fresh = Table.objects.get(number=3).token
+        self.client.get(f"/t/{fresh}/")
+        self.assertIn("You're at table 3", self.client.get("/").content.decode())
 
     def test_a_guest_cannot_change_a_table_status(self):
         response = self.client.post("/staff/tables/4/", {"status": "paid"})

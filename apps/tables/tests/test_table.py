@@ -9,6 +9,9 @@ class TableStatusTests(TestCase):
 
         self.assertEqual([table.number for table in tables], list(range(1, 13)))
         self.assertTrue(all(table.status == Table.Status.READY for table in tables))
+        tokens = [table.token for table in tables]
+        self.assertEqual(len(tokens), len(set(tokens)))
+        self.assertTrue(all(tokens))
 
     def test_a_table_reports_one_status_at_a_time(self):
         table = Table.objects.get(number=12)

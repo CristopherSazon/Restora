@@ -9,11 +9,24 @@ from apps.tables.models import Table
 
 
 class PlaceOrderTests(TestCase):
-    def test_placing_an_order_saves_it_for_the_table(self):
+    def test_a_table_number_cannot_place_an_order(self):
         latte = MenuItem.objects.get(name="Cafe Latte")
         response = self.client.post(
             "/orders/",
-            data=json.dumps({"table": 12, "items": [{"id": latte.id, "quantity": 2}]}),
+            data=json.dumps({"table": 12, "items": [{"id": latte.id, "quantity": 1}]}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("QR", response.json()["error"])
+        self.assertFalse(Order.objects.exists())
+
+    def test_placing_an_order_saves_it_for_the_scanned_table(self):
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        _scan(self.client, 12)
+        response = self.client.post(
+            "/orders/",
+            data=json.dumps({"table": 4, "items": [{"id": latte.id, "quantity": 2}]}),
             content_type="application/json",
         )
 
@@ -43,6 +56,7 @@ class PlaceOrderTests(TestCase):
 
     def test_a_table_still_knows_the_order_after_it_is_submitted(self):
         latte = MenuItem.objects.get(name="Cafe Latte")
+        _scan(self.client, 12)
         self.client.post(
             "/orders/",
             data=json.dumps({"table": 12, "items": [{"id": latte.id, "quantity": 1}]}),
@@ -65,7 +79,7 @@ class PlaceOrderTests(TestCase):
         self.assertEqual(Order.objects.count(), 1)
         self.assertIn(order.public_number, again.json()["error"])
 
-        home = self.client.get("/?table=12")
+        home = self.client.get("/")
         body = home.content.decode()
         self.assertIn(f"Order #{order.public_number}", body)
         self.assertIn("Preparing", body)
@@ -78,6 +92,7 @@ class PlaceOrderTests(TestCase):
         table.status = Table.Status.PAID
         table.save()
         latte = MenuItem.objects.get(name="Cafe Latte")
+        _scan(self.client, 4)
 
         response = self.client.post(
             "/orders/",
@@ -94,3 +109,8 @@ class PlaceOrderTests(TestCase):
         response = self.client.get("/order/997b25b3-40d2-47ae-aeb1-daa9d60b4aa4/")
         self.assertEqual(response.status_code, 404)
         self.assertIn("Order unavailable", response.content.decode())
+
+
+def _scan(client, number):
+    token = Table.objects.get(number=number).token
+    client.get(f"/t/{token}/")

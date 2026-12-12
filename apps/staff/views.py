@@ -8,7 +8,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.orders.models import Order
-from apps.tables.models import Table
+from apps.tables.models import Table, new_token
 
 
 def staff_required(view):
@@ -148,6 +148,23 @@ def clear_payment(request, number):
     table.needs_payment = False
     table.save(update_fields=["needs_payment"])
     return redirect("staff-board")
+
+
+@staff_required
+def table_codes(request):
+    tables = list(Table.objects.all())
+    for table in tables:
+        table.scan_url = request.build_absolute_uri(reverse("scan-table", args=[table.token]))
+    return render(request, "staff/codes.html", {"tables": tables})
+
+
+@staff_required
+@require_POST
+def replace_table_codes(request):
+    for table in Table.objects.all():
+        table.token = new_token()
+        table.save(update_fields=["token"])
+    return redirect("staff-table-codes")
 
 
 @require_POST

@@ -75,7 +75,7 @@
           {% if submitted_order %}
             <a class="demo-link" href="{% url 'order' submitted_order.id %}">View order</a>
           {% elif not table %}
-            <a class="demo-link" href="?table=12">Try demo</a>
+            <a class="demo-link" href="{% url 'try-demo' %}">Try demo</a>
           {% endif %}
         </div>
       </div>

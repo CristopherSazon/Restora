@@ -4,7 +4,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.orders.models import Order
-from apps.orders.services import PlaceOrderError, place_order, read_payload
+from apps.orders.services import PlaceOrderError, place_order, read_items
+from apps.tables.access import table_from_session
 
 STATUS_NOTE = {
     Order.Status.RECEIVED: (
@@ -18,9 +19,11 @@ STATUS_NOTE = {
 def place(request):
     if request.user.is_authenticated and request.user.is_staff:
         return JsonResponse({"error": "Staff cannot place an order."}, status=400)
+    table = table_from_session(request)
+    if table is None:
+        return JsonResponse({"error": "Scan your table’s QR code."}, status=400)
     try:
-        table_number, items = read_payload(request.body)
-        order = place_order(table_number, items)
+        order = place_order(table.number, read_items(request.body))
     except PlaceOrderError as error:
         return JsonResponse({"error": error.message}, status=400)
     return JsonResponse({"url": reverse("order", args=[order.id])}, status=201)

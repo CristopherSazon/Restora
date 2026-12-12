@@ -185,7 +185,7 @@
       fetch("/orders/", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": token },
-        body: JSON.stringify({ table: Number(document.body.dataset.table), items: items }),
+        body: JSON.stringify({ items: items }),
       }).then(function (response) {
         return response.json().then(function (payload) {
           if (!response.ok) {

@@ -65,13 +65,11 @@ def _quantities(items):
     return quantities
 
 
-def read_payload(raw):
+def read_items(raw):
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError:
         raise PlaceOrderError("Send the order as JSON.")
-    try:
-        table_number = int(payload["table"])
-    except (KeyError, TypeError, ValueError):
-        raise PlaceOrderError("Choose a table before placing the order.")
-    return table_number, payload.get("items")
+    if not isinstance(payload, dict):
+        raise PlaceOrderError("Send the order as JSON.")
+    return payload.get("items")

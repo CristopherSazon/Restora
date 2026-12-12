@@ -25,7 +25,7 @@ A numbered seat. It has exactly one status: ready, occupied, order placed, paid,
 _Avoid_: Session, check
 
 **Staff**:
-A person who signs in to see the home page, every table with its status, and the board of placed orders. Staff can move an order from received through preparing and ready to completed, and can cancel it only while it is received. Staff can set a table's status. Staff cannot place an order.
+A person who signs in to see the home page, every table with its status, and the board of placed orders. Staff can move an order from received through preparing and ready to completed, and can cancel it only while it is received. Staff can set a table's status and can replace every table code at close. Staff cannot place an order.
 _Avoid_: Admin, user
 
 ## Relationships
@@ -40,6 +40,9 @@ _Avoid_: Admin, user
 - A **Table** has exactly one status at a time.
 - **Staff** can open the home page and can see every placed **Order** and change its status.
 - **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
+- A **Guest** opens a **Table** by scanning that table's code. The code is unique to the **Table**. A table number in the address does not open it.
+- **Staff** can replace every table code at close. The previous codes stop opening a **Table**.
+- Try demo opens a random **Table** that can take an **Order**.
 - A **Guest** at a **Table** can call a waiter. The order board then shows that the **Table** needs a waiter until **Staff** clears it.
 - A **Guest** at a **Table** that is order placed can say they are ready for payment. The order board shows that until **Staff** clears it. Ready for payment is not a **Table** status.
 - **Staff** cannot place an **Order**.
@@ -56,7 +59,7 @@ _Avoid_: Admin, user
 
 - "All items" is the unfiltered menu, not a **Category**.
 - "Cart" was used for the order panel. Resolved: the thing is an **Order**.
-- The home page mentions a **Table**. Resolved: a real table number shows that table. Placing an **Order** sets it to order placed. A missing or unknown table leaves ordering unavailable.
+- The home page mentions a **Table**. Resolved: scanning that table's code shows it. A table number in the address does not. Placing an **Order** sets it to order placed. No scanned table leaves ordering unavailable. Try demo opens a random table that can take an order.
 - Drinks is a **Category** with no **Menu items** in the current menu.
 - "Monitor the tables" means **Staff** see every **Table** and its status, and can change that status. Dragging an **Order** still does not change the **Table**.
 - Status labels on that list are Table ready, Occupied, Order placed, Paid, and Needs cleaning. The guest sentence lowercases the same status.

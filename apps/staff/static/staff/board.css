@@ -478,6 +478,34 @@ body.show-history .column.is-history { display: flex; }
 
 .ticket-cancel:hover { color: var(--foreground); }
 
+.code-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.code-list a {
+  color: var(--foreground);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.code-note {
+  max-width: 36rem;
+  color: var(--muted-foreground);
+}
+
 @media (min-width: 640px) {
   .login-card { padding: 2.5rem; }
   .board-intro h1 { font-size: 3rem; }
