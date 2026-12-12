@@ -9,6 +9,7 @@ ACCEPTING = {Table.Status.READY, Table.Status.OCCUPIED}
 def home(request):
     table = _table(request.GET.get("table"))
     submitted_order = table.submitted_order() if table is not None else None
+    staff = request.user.is_authenticated and request.user.is_staff
     return render(
         request,
         "menu/home.html",
@@ -17,8 +18,10 @@ def home(request):
             "items": menu_items(),
             "table": table,
             "submitted_order": submitted_order,
+            "staff": staff,
             "can_place": (
-                table is not None
+                not staff
+                and table is not None
                 and submitted_order is None
                 and table.status in ACCEPTING
             ),

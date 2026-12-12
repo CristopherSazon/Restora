@@ -25,7 +25,7 @@ A numbered seat. It has exactly one status: ready, occupied, order placed, ready
 _Avoid_: Session, check
 
 **Staff**:
-A person who signs in to see placed orders and move each one across the board: received, preparing, ready, completed, or cancelled.
+A person who signs in to see the home page and the board of placed orders. Staff can move an order across received, preparing, ready, completed, or cancelled. Staff cannot place an order.
 _Avoid_: Admin, user
 
 ## Relationships
@@ -38,7 +38,8 @@ _Avoid_: Admin, user
 - A **Table** knows its submitted **Order** after the first one is placed, and while that order is received, preparing, or ready.
 - Placing an **Order** sets that **Table** to order placed.
 - A **Table** has exactly one status at a time.
-- **Staff** can see every placed **Order** and change its status.
+- **Staff** can open the home page and can see every placed **Order** and change its status.
+- **Staff** cannot place an **Order**.
 
 ## Example dialogue
 
