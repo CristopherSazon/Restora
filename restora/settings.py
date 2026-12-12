@@ -44,7 +44,7 @@ SECRET_KEY = 'django-insecure-=geys@o&kcxqr^f!tvsi5n)qbq-z=9*eqa1&g)vnearpj2%h((
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["restora-web-k4x1.onrender.com"]
 
 
 # Application definition
