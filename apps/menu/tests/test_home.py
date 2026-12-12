@@ -53,6 +53,7 @@ class HomePageTests(TestCase):
         self.assertIn("Ordering for table 12", body)
         self.assertIn("Place order", body)
         self.assertIn("Call waiter", body)
+        self.assertNotIn("Ready for payment", body)
         self.assertNotIn("No table detected", body)
 
     def test_a_guest_can_call_a_waiter_for_the_table(self):
@@ -62,6 +63,24 @@ class HomePageTests(TestCase):
         self.assertRedirects(response, "/?table=12")
         self.assertTrue(table.needs_waiter)
         self.assertContains(self.client.get("/?table=12"), "Waiter called")
+
+    def test_ready_for_payment_shows_only_after_an_order_is_placed(self):
+        hidden = self.client.get("/?table=12")
+        self.assertNotIn("Ready for payment", hidden.content.decode())
+
+        refused = self.client.post("/tables/12/payment/")
+        self.assertEqual(refused.status_code, 400)
+        self.assertFalse(Table.objects.get(number=12).needs_payment)
+
+        Table.objects.filter(number=12).update(status=Table.Status.ORDER_PLACED)
+        shown = self.client.get("/?table=12")
+        self.assertContains(shown, "Call waiter")
+        self.assertContains(shown, "Ready for payment")
+
+        response = self.client.post("/tables/12/payment/")
+        self.assertRedirects(response, "/?table=12")
+        self.assertTrue(Table.objects.get(number=12).needs_payment)
+        self.assertContains(self.client.get("/?table=12"), "Payment requested")
 
     def test_staff_can_open_the_menu_but_cannot_place_an_order(self):
         self.client.login(username="staff", password="restora")

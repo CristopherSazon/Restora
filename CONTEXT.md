@@ -21,7 +21,7 @@ The menu items a guest has selected. On the home page, each menu item appears on
 _Avoid_: Cart, basket, ticket
 
 **Table**:
-A numbered seat. It has exactly one status: ready, occupied, order placed, ready for payment, paid, or needs cleaning.
+A numbered seat. It has exactly one status: ready, occupied, order placed, paid, or needs cleaning.
 _Avoid_: Session, check
 
 **Staff**:
@@ -41,6 +41,7 @@ _Avoid_: Admin, user
 - **Staff** can open the home page and can see every placed **Order** and change its status.
 - **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
 - A **Guest** at a **Table** can call a waiter. The order board then shows that the **Table** needs a waiter until **Staff** clears it.
+- A **Guest** at a **Table** that is order placed can say they are ready for payment. The order board shows that until **Staff** clears it. Ready for payment is not a **Table** status.
 - **Staff** cannot place an **Order**.
 
 ## Example dialogue
@@ -58,4 +59,5 @@ _Avoid_: Admin, user
 - The home page mentions a **Table**. Resolved: a real table number shows that table. Placing an **Order** sets it to order placed. A missing or unknown table leaves ordering unavailable.
 - Drinks is a **Category** with no **Menu items** in the current menu.
 - "Monitor the tables" means **Staff** see every **Table** and its status, and can change that status. Dragging an **Order** still does not change the **Table**.
-- Status labels on that list are Table ready, Occupied, Order placed, Ready for payment, Paid, and Needs cleaning. The guest sentence lowercases the same status.
+- Status labels on that list are Table ready, Occupied, Order placed, Paid, and Needs cleaning. The guest sentence lowercases the same status.
+- "Ready for payment" is a guest signal on an order-placed **Table**, not a **Table** status.

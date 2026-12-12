@@ -84,6 +84,13 @@
                   <button type="submit">Clear</button>
                 </form>
               {% endif %}
+              {% if table.needs_payment %}
+                <form class="waiter-call" method="post" action="{% url 'staff-clear-payment' table.number %}">
+                  {% csrf_token %}
+                  <span>Ready for payment</span>
+                  <button type="submit">Clear</button>
+                </form>
+              {% endif %}
             </article>
           {% endfor %}
         </div>

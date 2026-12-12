@@ -1,6 +1,14 @@
 from django.urls import path
 
-from apps.staff.views import board, clear_waiter, login_page, logout_page, move_order, update_table
+from apps.staff.views import (
+    board,
+    clear_payment,
+    clear_waiter,
+    login_page,
+    logout_page,
+    move_order,
+    update_table,
+)
 
 urlpatterns = [
     path("staff/login/", login_page, name="staff-login"),
@@ -9,4 +17,5 @@ urlpatterns = [
     path("staff/orders/<uuid:order_id>/", move_order, name="staff-move-order"),
     path("staff/tables/<int:number>/", update_table, name="staff-update-table"),
     path("staff/tables/<int:number>/waiter/", clear_waiter, name="staff-clear-waiter"),
+    path("staff/tables/<int:number>/payment/", clear_payment, name="staff-clear-payment"),
 ]

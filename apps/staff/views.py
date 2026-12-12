@@ -139,6 +139,15 @@ def clear_waiter(request, number):
     return redirect("staff-board")
 
 
+@staff_required
+@require_POST
+def clear_payment(request, number):
+    table = get_object_or_404(Table, number=number)
+    table.needs_payment = False
+    table.save(update_fields=["needs_payment"])
+    return redirect("staff-board")
+
+
 @require_POST
 def logout_page(request):
     logout(request)

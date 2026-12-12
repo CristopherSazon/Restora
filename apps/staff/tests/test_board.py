@@ -42,7 +42,6 @@ class StaffBoardTests(TestCase):
     def test_staff_sees_each_table_status(self):
         Table.objects.filter(number=2).update(status=Table.Status.OCCUPIED)
         Table.objects.filter(number=4).update(status=Table.Status.ORDER_PLACED)
-        Table.objects.filter(number=6).update(status=Table.Status.READY_FOR_PAYMENT)
         Table.objects.filter(number=8).update(status=Table.Status.PAID)
         Table.objects.filter(number=10).update(status=Table.Status.NEEDS_CLEANING)
         self.client.login(username="staff", password="restora")
@@ -51,7 +50,7 @@ class StaffBoardTests(TestCase):
 
         self.assertEqual("2 Occupied", tables[1])
         self.assertEqual("4 Order placed", tables[3])
-        self.assertEqual("6 Ready for payment", tables[5])
+        self.assertEqual("6 Table ready", tables[5])
         self.assertEqual("8 Paid", tables[7])
         self.assertEqual("10 Needs cleaning", tables[9])
         self.assertEqual("1 Table ready", tables[0])
@@ -120,6 +119,21 @@ class StaffBoardTests(TestCase):
         self.assertRedirects(cleared, "/staff/")
         self.assertFalse(Table.objects.get(number=9).needs_waiter)
         self.assertNotIn("Needs waiter", self.client.get("/staff/").content.decode())
+
+    def test_a_payment_request_shows_on_the_table(self):
+        Table.objects.filter(number=4).update(
+            status=Table.Status.ORDER_PLACED,
+            needs_payment=True,
+        )
+        self.client.login(username="staff", password="restora")
+
+        body = self.client.get("/staff/").content.decode()
+        self.assertIn("Ready for payment", body)
+        self.assertNotIn("ready_for_payment", body)
+
+        cleared = self.client.post("/staff/tables/4/payment/")
+        self.assertRedirects(cleared, "/staff/")
+        self.assertFalse(Table.objects.get(number=4).needs_payment)
 
     def test_a_guest_cannot_change_a_table_status(self):
         response = self.client.post("/staff/tables/4/", {"status": "paid"})

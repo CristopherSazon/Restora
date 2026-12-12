@@ -17,7 +17,6 @@ class TableStatusTests(TestCase):
         for status in (
             Table.Status.OCCUPIED,
             Table.Status.ORDER_PLACED,
-            Table.Status.READY_FOR_PAYMENT,
             Table.Status.PAID,
             Table.Status.NEEDS_CLEANING,
             Table.Status.READY,

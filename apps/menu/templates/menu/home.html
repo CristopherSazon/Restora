@@ -63,6 +63,14 @@
                 {% if table.needs_waiter %}Waiter called{% else %}Call waiter{% endif %}
               </button>
             </form>
+            {% if table.status == 'order_placed' %}
+              <form method="post" action="{% url 'request-payment' table.number %}">
+                {% csrf_token %}
+                <button class="call-waiter" type="submit" {% if table.needs_payment %}disabled{% endif %}>
+                  {% if table.needs_payment %}Payment requested{% else %}Ready for payment{% endif %}
+                </button>
+              </form>
+            {% endif %}
           {% endif %}
           {% if submitted_order %}
             <a class="demo-link" href="{% url 'order' submitted_order.id %}">View order</a>

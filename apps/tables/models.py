@@ -6,7 +6,6 @@ class Table(models.Model):
         READY = "ready", "Table ready"
         OCCUPIED = "occupied", "Occupied"
         ORDER_PLACED = "order_placed", "Order placed"
-        READY_FOR_PAYMENT = "ready_for_payment", "Ready for payment"
         PAID = "paid", "Paid"
         NEEDS_CLEANING = "needs_cleaning", "Needs cleaning"
 
@@ -17,6 +16,7 @@ class Table(models.Model):
         default=Status.READY,
     )
     needs_waiter = models.BooleanField(default=False)
+    needs_payment = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["number"]
