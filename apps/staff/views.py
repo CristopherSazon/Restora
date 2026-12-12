@@ -8,6 +8,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.orders.models import Order
+from apps.tables.models import Table
 
 
 def staff_required(view):
@@ -54,20 +55,55 @@ def _safe_next(request):
     return ""
 
 
+COLUMN_COPY = {
+    Order.Status.RECEIVED: ("Received", "Waiting to be started", Order.Status.PREPARING, "Start preparing"),
+    Order.Status.PREPARING: ("Preparing", "Being made with care", Order.Status.READY, "Mark as ready"),
+    Order.Status.READY: ("Ready", "Ready for the table", Order.Status.COMPLETED, "Complete order"),
+    Order.Status.COMPLETED: ("Completed", "Served and closed", "", ""),
+    Order.Status.CANCELLED: ("Cancelled", "No longer needed", "", ""),
+}
+
+
 @staff_required
 def board(request):
     orders = list(
         Order.objects.select_related("table").prefetch_related("lines").order_by("created_at")
     )
-    columns = [
+    tables = list(Table.objects.all())
+    columns = []
+    for status in Order.Status:
+        heading, note, advance, advance_label = COLUMN_COPY[status]
+        columns.append(
+            {
+                "value": status.value,
+                "heading": heading,
+                "note": note,
+                "advance": advance,
+                "advance_label": advance_label,
+                "history": status in {Order.Status.COMPLETED, Order.Status.CANCELLED},
+                "orders": [order for order in orders if order.status == status.value],
+            }
+        )
+    table_counts = [
         {
             "value": status.value,
             "label": status.label,
-            "orders": [order for order in orders if order.status == status.value],
+            "count": sum(table.status == status.value for table in tables),
         }
-        for status in Order.Status
+        for status in Table.Status
     ]
-    return render(request, "staff/board.html", {"columns": columns})
+    active_count = sum(len(column["orders"]) for column in columns if not column["history"])
+    return render(
+        request,
+        "staff/board.html",
+        {
+            "columns": columns,
+            "tables": tables,
+            "table_counts": table_counts,
+            "active_count": active_count,
+            "status_choices": Table.Status.choices,
+        },
+    )
 
 
 @staff_required
@@ -80,6 +116,18 @@ def move_order(request, order_id):
     order.status = status
     order.save(update_fields=["status"])
     return JsonResponse({"status": order.status, "label": order.get_status_display()})
+
+
+@staff_required
+@require_POST
+def update_table(request, number):
+    status = request.POST.get("status", "")
+    if status not in Table.Status.values:
+        return JsonResponse({"error": "Choose a status for the table."}, status=400)
+    table = get_object_or_404(Table, number=number)
+    table.status = status
+    table.save(update_fields=["status"])
+    return JsonResponse({"status": table.status, "label": table.get_status_display()})
 
 
 @require_POST

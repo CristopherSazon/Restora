@@ -21,11 +21,11 @@ The menu items a guest has selected. On the home page, each menu item appears on
 _Avoid_: Cart, basket, ticket
 
 **Table**:
-A numbered seat. It has exactly one status: ready, occupied, order placed, ready for payment, or paid.
+A numbered seat. It has exactly one status: ready, occupied, order placed, ready for payment, paid, or needs cleaning.
 _Avoid_: Session, check
 
 **Staff**:
-A person who signs in to see the home page and the board of placed orders. Staff can move an order across received, preparing, ready, completed, or cancelled. Staff cannot place an order.
+A person who signs in to see the home page, every table with its status, and the board of placed orders. Staff can move an order across received, preparing, ready, completed, or cancelled, and can set a table's status. Staff cannot place an order.
 _Avoid_: Admin, user
 
 ## Relationships
@@ -39,12 +39,16 @@ _Avoid_: Admin, user
 - Placing an **Order** sets that **Table** to order placed.
 - A **Table** has exactly one status at a time.
 - **Staff** can open the home page and can see every placed **Order** and change its status.
+- **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
 - **Staff** cannot place an **Order**.
 
 ## Example dialogue
 
 > **Dev:** "When a **Guest** adds the same **Menu item** again, do we start a second **Order**?"
 > **Domain expert:** "No. There is one **Order**, and that item's quantity goes up. Until the guest places it, refresh clears the selection. Placing saves the **Order** for that **Table** and sets the table to order placed. The kitchen is not notified."
+>
+> **Dev:** "When **Staff** look at the tables, can they mark one needs cleaning?"
+> **Domain expert:** "Yes. They choose that **Table**'s status. Dragging an **Order** does not change the **Table**."
 
 ## Flagged ambiguities
 
@@ -52,3 +56,5 @@ _Avoid_: Admin, user
 - "Cart" was used for the order panel. Resolved: the thing is an **Order**.
 - The home page mentions a **Table**. Resolved: a real table number shows that table. Placing an **Order** sets it to order placed. A missing or unknown table leaves ordering unavailable.
 - Drinks is a **Category** with no **Menu items** in the current menu.
+- "Monitor the tables" means **Staff** see every **Table** and its status, and can change that status. Dragging an **Order** still does not change the **Table**.
+- Status labels on that list are Table ready, Occupied, Order placed, Ready for payment, Paid, and Needs cleaning. The guest sentence lowercases the same status.

@@ -8,6 +8,7 @@ class Table(models.Model):
         ORDER_PLACED = "order_placed", "Order placed"
         READY_FOR_PAYMENT = "ready_for_payment", "Ready for payment"
         PAID = "paid", "Paid"
+        NEEDS_CLEANING = "needs_cleaning", "Needs cleaning"
 
     number = models.PositiveSmallIntegerField(unique=True)
     status = models.CharField(

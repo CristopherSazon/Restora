@@ -19,6 +19,7 @@ class TableStatusTests(TestCase):
             Table.Status.ORDER_PLACED,
             Table.Status.READY_FOR_PAYMENT,
             Table.Status.PAID,
+            Table.Status.NEEDS_CLEANING,
             Table.Status.READY,
         ):
             table.status = status

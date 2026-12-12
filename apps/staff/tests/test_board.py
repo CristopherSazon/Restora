@@ -1,4 +1,5 @@
 import json
+import re
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -15,7 +16,8 @@ class StaffBoardTests(TestCase):
         self.assertRedirects(response, "/staff/login/?next=/staff/")
 
         page = self.client.get("/staff/login/")
-        self.assertContains(page, "Staff sign in")
+        self.assertContains(page, "Welcome back")
+        self.assertContains(page, "Your place for keeping the kitchen moving.")
 
     def test_a_wrong_password_stays_on_the_login_page(self):
         response = self.client.post(
@@ -26,6 +28,92 @@ class StaffBoardTests(TestCase):
         self.assertContains(response, "That sign-in was not recognized.")
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_staff_sees_every_table_in_number_order(self):
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.get("/staff/")
+        tables = _tables_region(response.content.decode())
+
+        self.assertEqual(
+            [f"{number} Table ready" for number in range(1, 13)],
+            tables,
+        )
+
+    def test_staff_sees_each_table_status(self):
+        Table.objects.filter(number=2).update(status=Table.Status.OCCUPIED)
+        Table.objects.filter(number=4).update(status=Table.Status.ORDER_PLACED)
+        Table.objects.filter(number=6).update(status=Table.Status.READY_FOR_PAYMENT)
+        Table.objects.filter(number=8).update(status=Table.Status.PAID)
+        Table.objects.filter(number=10).update(status=Table.Status.NEEDS_CLEANING)
+        self.client.login(username="staff", password="restora")
+
+        tables = _tables_region(self.client.get("/staff/").content.decode())
+
+        self.assertEqual("2 Occupied", tables[1])
+        self.assertEqual("4 Order placed", tables[3])
+        self.assertEqual("6 Ready for payment", tables[5])
+        self.assertEqual("8 Paid", tables[7])
+        self.assertEqual("10 Needs cleaning", tables[9])
+        self.assertEqual("1 Table ready", tables[0])
+
+    def test_a_missing_table_is_left_out_of_the_list(self):
+        Table.objects.get(number=7).delete()
+        self.client.login(username="staff", password="restora")
+
+        numbers = [
+            item.split(" ", 1)[0]
+            for item in _tables_region(self.client.get("/staff/").content.decode())
+        ]
+
+        self.assertEqual([str(number) for number in range(1, 13) if number != 7], numbers)
+
+    def test_the_table_list_shows_the_table_and_not_its_order(self):
+        order = _order(table=3)
+        Table.objects.filter(number=3).update(status=Table.Status.ORDER_PLACED)
+        self.client.login(username="staff", password="restora")
+
+        body = self.client.get("/staff/").content.decode()
+        region = _tables_html(body)
+
+        self.assertIn(order.public_number, body)
+        self.assertNotIn(order.public_number, region)
+        self.assertNotIn("<form", region)
+        self.assertNotIn("<button", region)
+        self.assertNotIn("href=", region)
+        self.assertEqual("3 Order placed", _tables_region(body)[2])
+
+    def test_moving_an_order_leaves_the_table_status(self):
+        order = _order(table=5)
+        Table.objects.filter(number=5).update(status=Table.Status.ORDER_PLACED)
+        self.client.login(username="staff", password="restora")
+
+        moved = self.client.post(
+            f"/staff/orders/{order.id}/",
+            {"status": Order.Status.PREPARING},
+        )
+        tables = _tables_region(self.client.get("/staff/").content.decode())
+
+        self.assertEqual(moved.status_code, 200)
+        self.assertEqual("5 Order placed", tables[4])
+
+    def test_staff_can_mark_a_table_needs_cleaning(self):
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.post("/staff/tables/4/", {"status": "needs_cleaning"})
+        table = Table.objects.get(number=4)
+        shown = _tables_region(self.client.get("/staff/").content.decode())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["label"], "Needs cleaning")
+        self.assertEqual(table.status, Table.Status.NEEDS_CLEANING)
+        self.assertEqual("4 Needs cleaning", shown[3])
+
+    def test_a_guest_cannot_change_a_table_status(self):
+        response = self.client.post("/staff/tables/4/", {"status": "paid"})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Table.objects.get(number=4).status, Table.Status.READY)
+
     def test_staff_sees_a_placed_order_on_the_board(self):
         order = _order(table=3)
         self.client.login(username="staff", password="restora")
@@ -33,15 +121,18 @@ class StaffBoardTests(TestCase):
         response = self.client.get("/staff/")
         body = response.content.decode()
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Order received", body)
+        self.assertIn("Received", body)
+        self.assertIn("Waiting to be started", body)
         self.assertIn("Preparing", body)
         self.assertIn("Ready", body)
         self.assertIn("Completed", body)
         self.assertIn("Cancelled", body)
         self.assertIn(f"Table {order.table.number}", body)
         self.assertIn(order.public_number, body)
-        self.assertIn("2 × Cafe Latte", body)
-        self.assertIn("$10.00", body)
+        self.assertIn("2 ×", body)
+        self.assertIn("Cafe Latte", body)
+        self.assertIn("Order board", body)
+        self.assertIn("Table overview", body)
         self.assertIn('href="/"', body)
 
     def test_staff_cannot_place_an_order_from_the_menu(self):
@@ -83,6 +174,25 @@ class StaffBoardTests(TestCase):
             {"status": Order.Status.READY},
         )
         self.assertEqual(denied.status_code, 302)
+
+
+def _tables_html(body):
+    match = re.search(r"<h2\b[^>]*>\s*Table overview\s*</h2>", body)
+    if match is None:
+        return ""
+    rest = body[match.end():]
+    following = re.search(r'<section class="kitchen"', rest)
+    return rest[: following.start()] if following else rest
+
+
+def _tables_region(body):
+    html = _tables_html(body)
+    pairs = []
+    for article in re.findall(r"<article\b[^>]*>(.*?)</article>", html, flags=re.S):
+        number = re.search(r"<h3>\s*Table\s+(\d+)\s*</h3>", article).group(1)
+        label = re.search(r"<option[^>]*\bselected\b[^>]*>([^<]+)", article).group(1).strip()
+        pairs.append(f"{number} {label}")
+    return pairs
 
 
 def _order(table):

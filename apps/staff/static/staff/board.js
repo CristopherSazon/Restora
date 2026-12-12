@@ -46,6 +46,51 @@
     });
   });
 
+  document.querySelectorAll(".ticket-action").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const ticket = button.closest(".ticket");
+      const data = new FormData();
+      data.append("status", button.dataset.status);
+      fetch("/staff/orders/" + ticket.dataset.order + "/", {
+        method: "POST",
+        headers: { "X-CSRFToken": token },
+        body: data,
+      }).then(function (response) {
+        if (response.ok) {
+          window.location.reload();
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll("select.table-status").forEach(function (select) {
+    select.dataset.current = select.value;
+    select.addEventListener("change", function () {
+      const data = new FormData();
+      data.append("status", select.value);
+      fetch("/staff/tables/" + select.dataset.table + "/", {
+        method: "POST",
+        headers: { "X-CSRFToken": token },
+        body: data,
+      }).then(function (response) {
+        if (response.ok) {
+          window.location.reload();
+          return;
+        }
+        select.value = select.dataset.current;
+      });
+    });
+  });
+
+  const historyButton = document.querySelector(".show-history");
+  if (historyButton) {
+    historyButton.addEventListener("click", function () {
+      const open = document.body.classList.toggle("show-history");
+      historyButton.setAttribute("aria-pressed", open ? "true" : "false");
+      historyButton.textContent = open ? "Hide history" : "Show history";
+    });
+  }
+
   function refreshColumns() {
     document.querySelectorAll(".column").forEach(function (column) {
       const count = column.querySelectorAll(".ticket").length;
