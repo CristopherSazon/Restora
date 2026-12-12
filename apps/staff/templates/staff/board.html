@@ -77,6 +77,13 @@
                   <option value="{{ value }}" {% if table.status == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
               </select>
+              {% if table.needs_waiter %}
+                <form class="waiter-call" method="post" action="{% url 'staff-clear-waiter' table.number %}">
+                  {% csrf_token %}
+                  <span>Needs waiter</span>
+                  <button type="submit">Clear</button>
+                </form>
+              {% endif %}
             </article>
           {% endfor %}
         </div>

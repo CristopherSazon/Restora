@@ -16,6 +16,7 @@ class Table(models.Model):
         choices=Status.choices,
         default=Status.READY,
     )
+    needs_waiter = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["number"]

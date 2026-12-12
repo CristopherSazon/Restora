@@ -1,5 +1,7 @@
 from django.test import TestCase
 
+from apps.tables.models import Table
+
 
 class HomePageTests(TestCase):
     def test_home_shows_the_menu_and_an_empty_order(self):
@@ -10,6 +12,7 @@ class HomePageTests(TestCase):
         self.assertIn("Good food,", body)
         self.assertIn("good mood.", body)
         self.assertIn("No table detected", body)
+        self.assertNotIn("Call waiter", body)
         self.assertIn("Scan your table", body)
         self.assertIn("All items", body)
         self.assertIn("Drinks", body)
@@ -49,7 +52,16 @@ class HomePageTests(TestCase):
         self.assertIn("You're at table 12", body)
         self.assertIn("Ordering for table 12", body)
         self.assertIn("Place order", body)
+        self.assertIn("Call waiter", body)
         self.assertNotIn("No table detected", body)
+
+    def test_a_guest_can_call_a_waiter_for_the_table(self):
+        response = self.client.post("/tables/12/waiter/")
+        table = Table.objects.get(number=12)
+
+        self.assertRedirects(response, "/?table=12")
+        self.assertTrue(table.needs_waiter)
+        self.assertContains(self.client.get("/?table=12"), "Waiter called")
 
     def test_staff_can_open_the_menu_but_cannot_place_an_order(self):
         self.client.login(username="staff", password="restora")
@@ -64,3 +76,4 @@ class HomePageTests(TestCase):
         self.assertIn("Ordering unavailable", body)
         self.assertIn('href="/staff/"', body)
         self.assertNotIn("Place order", body)
+        self.assertNotIn("Call waiter", body)

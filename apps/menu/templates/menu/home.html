@@ -55,11 +55,21 @@
             <p class="banner-copy">Scan your table’s QR code.</p>
           {% endif %}
         </div>
-        {% if submitted_order %}
-          <a class="demo-link" href="{% url 'order' submitted_order.id %}">View order</a>
-        {% elif not table %}
-          <a class="demo-link" href="?table=12">Try demo</a>
-        {% endif %}
+        <div class="banner-actions">
+          {% if table and not staff %}
+            <form method="post" action="{% url 'call-waiter' table.number %}">
+              {% csrf_token %}
+              <button class="call-waiter" type="submit" {% if table.needs_waiter %}disabled{% endif %}>
+                {% if table.needs_waiter %}Waiter called{% else %}Call waiter{% endif %}
+              </button>
+            </form>
+          {% endif %}
+          {% if submitted_order %}
+            <a class="demo-link" href="{% url 'order' submitted_order.id %}">View order</a>
+          {% elif not table %}
+            <a class="demo-link" href="?table=12">Try demo</a>
+          {% endif %}
+        </div>
       </div>
 
       <section class="hero">

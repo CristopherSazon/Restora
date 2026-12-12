@@ -40,6 +40,7 @@ _Avoid_: Admin, user
 - A **Table** has exactly one status at a time.
 - **Staff** can open the home page and can see every placed **Order** and change its status.
 - **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
+- A **Guest** at a **Table** can call a waiter. The order board then shows that the **Table** needs a waiter until **Staff** clears it.
 - **Staff** cannot place an **Order**.
 
 ## Example dialogue

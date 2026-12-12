@@ -108,6 +108,19 @@ class StaffBoardTests(TestCase):
         self.assertEqual(table.status, Table.Status.NEEDS_CLEANING)
         self.assertEqual("4 Needs cleaning", shown[3])
 
+    def test_a_called_waiter_shows_on_the_table(self):
+        Table.objects.filter(number=9).update(needs_waiter=True)
+        self.client.login(username="staff", password="restora")
+
+        response = self.client.get("/staff/")
+        body = response.content.decode()
+
+        self.assertIn("Needs waiter", body)
+        cleared = self.client.post("/staff/tables/9/waiter/")
+        self.assertRedirects(cleared, "/staff/")
+        self.assertFalse(Table.objects.get(number=9).needs_waiter)
+        self.assertNotIn("Needs waiter", self.client.get("/staff/").content.decode())
+
     def test_a_guest_cannot_change_a_table_status(self):
         response = self.client.post("/staff/tables/4/", {"status": "paid"})
 

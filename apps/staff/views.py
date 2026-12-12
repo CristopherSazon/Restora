@@ -130,6 +130,15 @@ def update_table(request, number):
     return JsonResponse({"status": table.status, "label": table.get_status_display()})
 
 
+@staff_required
+@require_POST
+def clear_waiter(request, number):
+    table = get_object_or_404(Table, number=number)
+    table.needs_waiter = False
+    table.save(update_fields=["needs_waiter"])
+    return redirect("staff-board")
+
+
 @require_POST
 def logout_page(request):
     logout(request)
