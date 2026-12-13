@@ -26,6 +26,7 @@ class HomePageTests(TestCase):
         self.assertIn("Ai Server", body)
         self.assertIn("I can answer questions about the menu", body)
         self.assertIn("On a budget? Let me order for you", body)
+        self.assertIn("Finish this order", body)
         self.assertIn('data-can-add="false"', body)
         self.assertIn("All items", body)
         self.assertIn("Drinks", body)

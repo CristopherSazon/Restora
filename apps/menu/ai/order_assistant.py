@@ -3,8 +3,10 @@ import json
 from apps.ai.services.llm_service import AIError, complete
 from apps.ai.services.prompt_service import render
 from apps.menu.ai.diet import diet_answer
+from apps.menu.ai.finish_order import finish_order, wants_finish
 from apps.menu.ai.group_meal import headcount, money_amount, party_request, plan_meal
 from apps.menu.ai.recommendations import from_model
+from apps.menu.ai.spoken_order import constraint_instructions, read_constraints, wants_spoken_order
 from apps.menu.catalog import menu_items
 
 
@@ -45,7 +47,7 @@ def instructions(items, can_add, added):
     )
 
 
-def answer(message, added_id, can_add, history=None):
+def answer(message, added_id, can_add, history=None, order=None):
     rows = menu_items()
     items = {item.id: item for item in rows}
     added = items.get(_number(added_id))
@@ -56,15 +58,26 @@ def answer(message, added_id, can_add, history=None):
     party = party_request(text)
     if party is not None:
         return plan_meal(party["budget"], party["people"], can_add, text)
+    if wants_finish(text):
+        return finish_order(order, items, can_add)
+    if wants_spoken_order(text):
+        found = read_constraints(_model_json(constraint_instructions(), [{"role": "user", "content": text}]))
+        if found is None:
+            return _ask("I need a number of people and a budget.")
+        return plan_meal(found["budget"], found["people"], can_add, found["preference"])
     diet = diet_answer(text, rows)
     if diet is not None:
         return diet
     if not text and added is None:
         raise AIError("Ask about the menu.")
     user = text or f"Suggest one pairing for {added.name}."
+    data = _model_json(instructions(items.values(), can_add, added), _conversation(history, user))
+    return from_model(data, items, added, can_add)
+
+
+def _model_json(system, turns):
     try:
-        raw = complete(instructions(items.values(), can_add, added), _conversation(history, user))
-        data = json.loads(_json_text(raw))
+        data = json.loads(_json_text(complete(system, turns)))
     except AIError as error:
         if error.message == "The assistant is not set up yet.":
             raise AIError("Ai Server is not set up yet.")
@@ -75,7 +88,7 @@ def answer(message, added_id, can_add, history=None):
         raise AIError("Ai Server could not answer that.")
     if not isinstance(data, dict):
         raise AIError("Ai Server could not answer that.")
-    return from_model(data, items, added, can_add)
+    return data
 
 
 def guided_order(message, history, can_add):

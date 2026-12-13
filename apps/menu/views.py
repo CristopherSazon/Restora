@@ -49,7 +49,13 @@ def ask_menu(request):
     table = table_from_session(request)
     can_add = table is not None and guest_can_order(request, table)
     try:
-        result = answer(payload.get("message"), payload.get("added"), can_add, payload.get("history"))
+        result = answer(
+            payload.get("message"),
+            payload.get("added"),
+            can_add,
+            payload.get("history"),
+            payload.get("order"),
+        )
     except AIError as error:
         return JsonResponse({"error": error.message}, status=400)
     return JsonResponse(result)

@@ -259,6 +259,12 @@
       askMenu(budgetOption.textContent, null, false);
     });
   }
+  const finishOption = document.getElementById("ask-finish");
+  if (finishOption) {
+    finishOption.addEventListener("click", function () {
+      askMenu(finishOption.textContent, null, false);
+    });
+  }
 
   function askMenu(message, added, pairingOnly) {
     const text = String(message || "").trim();
@@ -279,7 +285,7 @@
     fetch("/menu/ask/", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": token },
-      body: JSON.stringify({ message: text, added: added, history: history }),
+      body: JSON.stringify({ message: text, added: added, history: history, order: currentLines() }),
     }).then(function (response) {
       return response.json().then(function (payload) {
         if (!response.ok) {
@@ -319,6 +325,10 @@
       return;
     }
     pending.replaceChildren();
+    const addedIds = {};
+    (payload.add || []).forEach(function (line) {
+      addedIds[Number(line.id)] = true;
+    });
     if (payload.reply) {
       const reply = document.createElement("p");
       reply.textContent = payload.reply;
@@ -326,7 +336,7 @@
       thread.push({ role: "assistant", content: payload.reply });
     }
     (payload.picks || []).forEach(function (pick) {
-      pending.appendChild(pickRow(pick));
+      pending.appendChild(pickRow(pick, addedIds[Number(pick.id)]));
     });
     if (payload.pairing) {
       pending.appendChild(pairingRow(payload.pairing));
@@ -369,7 +379,15 @@
     return row;
   }
 
-  function pickRow(pick) {
+  function currentLines() {
+    return cards
+      .filter(function (card) { return quantities[card.dataset.name]; })
+      .map(function (card) {
+        return { id: Number(card.dataset.id), quantity: quantities[card.dataset.name] };
+      });
+  }
+
+  function pickRow(pick, already) {
     const row = document.createElement("div");
     row.className = "ask-pick";
     const copy = document.createElement("p");
@@ -380,7 +398,7 @@
       copy.appendChild(document.createTextNode(" " + pick.reason));
     }
     row.appendChild(copy);
-    if (document.body.dataset.canAdd === "true") {
+    if (!already && document.body.dataset.canAdd === "true") {
       const quantity = Number(pick.quantity) || 1;
       const button = document.createElement("button");
       button.type = "button";

@@ -251,6 +251,216 @@ class MenuAssistantTests(TestCase):
         total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
         self.assertLessEqual(total, Decimal("80.00"))
 
+    def test_finishing_an_order_adds_the_missing_rice(self):
+        adobo = MenuItem.objects.get(name="Chicken Adobo")
+        rice = MenuItem.objects.get(name="Garlic Fried Rice")
+        _scan(self.client, 6)
+        self.client.get("/")
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": "Finish this order",
+                    "order": [{"id": adobo.id, "quantity": 1}],
+                }),
+                content_type="application/json",
+            )
+        complete.assert_not_called()
+        body = response.json()
+        self.assertEqual(body["add"], [{"id": rice.id, "name": "Garlic Fried Rice", "quantity": 1}])
+        self.assertEqual(body["picks"][0]["name"], "Garlic Fried Rice")
+        self.assertEqual(body["picks"][0]["quantity"], 1)
+        self.assertNotIn("Cafe Latte", [line["name"] for line in body["add"]])
+
+    def test_a_short_rice_tray_is_filled(self):
+        adobo = MenuItem.objects.get(name="Chicken Adobo")
+        rice = MenuItem.objects.get(name="Garlic Fried Rice")
+        _scan(self.client, 6)
+        self.client.get("/")
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({
+                "message": "What's missing?",
+                "order": [
+                    {"id": adobo.id, "quantity": 2},
+                    {"id": rice.id, "quantity": 1},
+                ],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(response.json()["add"], [{"id": rice.id, "name": "Garlic Fried Rice", "quantity": 1}])
+
+    def test_finishing_a_coffee_suggests_a_pastry(self):
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        pastry = MenuItem.objects.get(name="Maple Pancakes")
+        _scan(self.client, 6)
+        self.client.get("/")
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": "Finish this order",
+                    "order": [{"id": latte.id, "quantity": 1}],
+                }),
+                content_type="application/json",
+            )
+        complete.assert_not_called()
+        body = response.json()
+        self.assertEqual(body["add"], [{"id": pastry.id, "name": "Maple Pancakes", "quantity": 1}])
+        self.assertNotIn("Cafe Latte", [line["name"] for line in body["add"]])
+
+    def test_finishing_food_adds_a_drink(self):
+        toast = MenuItem.objects.get(name="Avocado Toast")
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        _scan(self.client, 6)
+        self.client.get("/")
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({
+                "message": "Finish this order",
+                "order": [{"id": toast.id, "quantity": 1}],
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(
+            response.json()["add"],
+            [{"id": latte.id, "name": "Cafe Latte", "quantity": 1}],
+        )
+
+    def test_a_browsing_guest_sees_the_finish_without_an_add(self):
+        adobo = MenuItem.objects.get(name="Chicken Adobo")
+        _scan(self.client, 6)
+        self.client.get("/")
+        other = Client()
+        _scan(other, 6)
+        other.get("/")
+        response = other.post(
+            "/menu/ask/",
+            data=json.dumps({
+                "message": "Finish this order",
+                "order": [{"id": adobo.id, "quantity": 1}],
+            }),
+            content_type="application/json",
+        )
+        body = response.json()
+        self.assertEqual(body["add"], [])
+        self.assertEqual(body["picks"][0]["name"], "Garlic Fried Rice")
+
+    def test_an_empty_order_asks_what_they_want(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "Finish this order", "order": []}),
+                content_type="application/json",
+            )
+        complete.assert_not_called()
+        body = response.json()
+        self.assertEqual(body["reply"], "What would you like? I can look at the menu with you.")
+        self.assertEqual(body["picks"], [])
+        self.assertEqual(body["add"], [])
+
+    def test_a_complete_order_says_nothing_is_missing(self):
+        adobo = MenuItem.objects.get(name="Chicken Adobo")
+        rice = MenuItem.objects.get(name="Garlic Fried Rice")
+        latte = MenuItem.objects.get(name="Cafe Latte")
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({
+                "message": "Finish this order",
+                "order": [
+                    {"id": adobo.id, "quantity": 1},
+                    {"id": rice.id, "quantity": 1},
+                    {"id": latte.id, "quantity": 1},
+                ],
+            }),
+            content_type="application/json",
+        )
+        body = response.json()
+        self.assertEqual(body["reply"], "Nothing is missing.")
+        self.assertEqual(body["add"], [])
+
+    def test_ordinary_language_is_read_as_constraints(self):
+        seen = {}
+
+        def fake(system, turns):
+            seen["system"] = system
+            seen["turns"] = turns
+            return json.dumps({
+                "people": 6,
+                "budget": "80.00",
+                "vegetarian": "one",
+                "shrimp_paste": False,
+                "nuts": None,
+                "spicy": None,
+                "dish": "Kare-Kare",
+                "id": 99999,
+            })
+
+        with patch("apps.menu.ai.order_assistant.complete", side_effect=fake):
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": (
+                        "Half a dozen of us, around eighty bucks, "
+                        "one person doesn't eat meat, skip the bagoong."
+                    ),
+                }),
+                content_type="application/json",
+            )
+        body = response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Do not name a dish", seen["system"])
+        self.assertNotIn("Menu:", seen["system"])
+        self.assertEqual(seen["turns"], [{
+            "role": "user",
+            "content": (
+                "Half a dozen of us, around eighty bucks, "
+                "one person doesn't eat meat, skip the bagoong."
+            ),
+        }])
+        names = [pick["name"] for pick in body["picks"]]
+        self.assertIn("Ensaladang Talong", names)
+        self.assertNotIn("Kare-Kare", names)
+        self.assertNotIn("Pinakbet", names)
+        self.assertNotIn("Bicol Express", names)
+        self.assertNotIn("Laing", names)
+        total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
+        self.assertLessEqual(total, Decimal("80.00"))
+        self.assertEqual(body["add"], [])
+
+    def test_ordinary_language_over_budget_adds_nothing(self):
+        with patch("apps.menu.ai.order_assistant.complete", return_value=json.dumps({
+            "people": 6,
+            "budget": "15.00",
+            "vegetarian": "all",
+            "shrimp_paste": None,
+            "nuts": None,
+            "spicy": None,
+        })):
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": "Half a dozen of us, fifteen dollars, all vegetarian.",
+                }),
+                content_type="application/json",
+            )
+        body = response.json()
+        self.assertIn("over $15.00", body["reply"])
+        self.assertEqual(body["picks"], [])
+        self.assertEqual(body["add"], [])
+
+    def test_ordinary_language_needs_the_model(self):
+        with patch.dict("os.environ", {"GROQ_API_KEY": ""}):
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": "Half a dozen of us, around eighty bucks.",
+                }),
+                content_type="application/json",
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["error"], "Ai Server is not set up yet.")
+
     def test_a_sharing_dish_pairs_with_another_tray(self):
         adobo = MenuItem.objects.get(name="Chicken Adobo")
         rice = MenuItem.objects.get(name="Garlic Fried Rice")

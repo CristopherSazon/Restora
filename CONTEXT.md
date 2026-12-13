@@ -34,7 +34,8 @@ _Avoid_: Admin, user
 - A **Category** has zero or more **Menu items**.
 - A **Guest** has at most one **Order** at a time.
 - A **Guest** can talk with Ai Server about the menu. The conversation stays on the page, and each reply uses the earlier messages. The answer uses only **Menu items** that exist. The **Guest** who can order may add those items. Other guests see the suggestion only. Adding an item can suggest one other item from the menu. A question about vegetarian, spicy, shrimp paste, or nuts gets a yes or no from those facts. If a description does not say, and the question is not one of those facts, the answer says the menu does not say.
-- A **Guest** can give a budget, how many people, and limits such as vegetarian or no shrimp paste, or ask Ai Server to order on a budget. Ai Server suggests **For sharing** dishes that fit those limits, with enough trays, keeping the total at or under the budget. If no meal fits, nothing is added.
+- A **Guest** can give a budget, how many people, and limits such as vegetarian or no shrimp paste, or ask Ai Server to order on a budget. The same meal can be asked for in ordinary language. Ai Server reads the people, the budget, and the limits, and suggests **For sharing** dishes that fit, with enough trays, keeping the total at or under the budget. If no meal fits, nothing is added.
+- A **Guest** can ask Ai Server to finish the order already on the page. Ai Server suggests one real **Menu item** that fills a gap: rice for the sharing trays, a drink with food, or food with a drink. The **Guest** who can order gets that item added. Other guests see the suggestion only. An empty order gets a question.
 - An **Order** is made of **Menu items**. A line is shown only while its quantity is at least 1.
 - A placed **Order** belongs to exactly one **Table**.
 - A **Table** knows its submitted **Order** after the first one is placed, and while that order is received, preparing, or ready.
