@@ -22,7 +22,7 @@ Migrations seed the menu, tables 1–12, and a staff account:
 - Username `staff`
 - Password `restora`
 
-Copy `.env.example` to `.env` and set `GROQ_API_KEY` for Ai Server. Without it, the menu still works and the assistant says it is not set up. Optional: `MENU_AI_MODEL` (default `llama-3.3-70b-versatile`).
+Copy `.env.example` to `.env`. Set `SECRET_KEY` to a long random string. `DEBUG=true` is for local running. Set `GROQ_API_KEY` for Ai Server. Without it, the menu still works and the assistant says it is not set up. Optional: `MENU_AI_MODEL` (default `llama-3.3-70b-versatile`).
 
 ## Tests
 
@@ -39,6 +39,11 @@ Create a Python web service. Do not use a blueprint.
 | Build command | `pip install -r requirements.txt` |
 | Start command | `python manage.py collectstatic --noinput && python manage.py migrate && gunicorn restora.wsgi:application --bind 0.0.0.0:$PORT` |
 
-Set `GROQ_API_KEY` in the service environment if you want Ai Server. Add the service hostname to `ALLOWED_HOSTS` in `restora/settings.py` before the site will accept requests.
+Set these in the Render environment:
+
+- `SECRET_KEY` — a long random string, different from your local key
+- `DEBUG=false`
+- `ALLOWED_HOSTS` — the service hostname, such as `restora-web-k4x1.onrender.com`
+- `GROQ_API_KEY` — only if you want Ai Server
 
 The database is SQLite. On Render the filesystem is ephemeral unless you attach a disk, so orders and table changes are lost when the service restarts.

@@ -38,13 +38,26 @@ _load_env(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=geys@o&kcxqr^f!tvsi5n)qbq-z=9*eqa1&g)vnearpj2%h(('
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY:
+    raise RuntimeError("Set SECRET_KEY in the environment.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+_debug = os.environ.get("DEBUG")
+if _debug is None:
+    DEBUG = os.environ.get("RENDER") != "true"
+else:
+    DEBUG = _debug.lower() in {"1", "true", "yes", "on"}
 
-ALLOWED_HOSTS = ["restora-web-k4x1.onrender.com"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+if os.environ.get("RENDER") == "true":
+    if not ALLOWED_HOSTS:
+        ALLOWED_HOSTS = ["restora-web-k4x1.onrender.com"]
+elif "127.0.0.1" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("127.0.0.1")
 
 
 # Application definition
