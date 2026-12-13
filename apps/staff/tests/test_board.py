@@ -1,9 +1,11 @@
 import json
 import re
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
+from django.utils import timezone
 
 from apps.menu.models import MenuItem
 from apps.orders.models import Order, OrderLine
@@ -293,6 +295,73 @@ class StaffBoardTests(TestCase):
         )
         self.assertEqual(denied.status_code, 302)
 
+    def test_the_floor_line_names_only_what_needs_a_person(self):
+        Table.objects.filter(number=9).update(needs_waiter=True)
+        Table.objects.filter(number=2).update(needs_payment=True)
+        Table.objects.filter(number=10).update(status=Table.Status.NEEDS_CLEANING)
+        waiting = _order(3)
+        self.client.login(username="staff", password="restora")
+
+        body = self.client.get("/staff/").content.decode()
+        brief = _region(body, "floor-brief")
+
+        self.assertIn("Table 9 needs a waiter.", brief)
+        self.assertIn("Table 2 is ready for payment.", brief)
+        self.assertIn("Table 10 needs cleaning.", brief)
+        self.assertIn("One order is still received.", brief)
+        self.assertNotIn("Table 1 ", brief)
+        self.assertIn("2 Cafe Latte.", _ticket(body, waiting.public_number))
+
+    def test_a_quiet_floor_says_it_is_clear(self):
+        self.client.login(username="staff", password="restora")
+        body = self.client.get("/staff/").content.decode()
+        self.assertIn("The floor is clear.", _region(body, "floor-brief"))
+        self.assertIn("Today: nothing sold.", _region(body, "day-report"))
+        self.assertIn("No orders cancelled.", body)
+        self.assertIn("No orders unpaid.", body)
+        self.assertIn("No table needs cleaning.", body)
+
+    def test_today_counts_what_sold_and_leaves_out_yesterday(self):
+        sold = _order(4)
+        sold.status = Order.Status.COMPLETED
+        sold.paid = True
+        sold.save(update_fields=["status", "paid"])
+        OrderLine.objects.create(
+            order=sold,
+            name="Garlic Fried Rice",
+            quantity=1,
+            unit_price=Decimal("10.00"),
+        )
+        cancelled = _order(5)
+        cancelled.status = Order.Status.CANCELLED
+        cancelled.save(update_fields=["status"])
+        _order(6)
+        yesterday = _order(7)
+        yesterday.status = Order.Status.COMPLETED
+        yesterday.paid = True
+        yesterday.created_at = timezone.now() - timedelta(days=2)
+        yesterday.save(update_fields=["status", "paid", "created_at"])
+        OrderLine.objects.filter(order=yesterday).update(name="Kare-Kare", quantity=3)
+        Table.objects.filter(number=10).update(status=Table.Status.NEEDS_CLEANING)
+        self.client.login(username="staff", password="restora")
+
+        report = _region(self.client.get("/staff/").content.decode(), "day-report")
+
+        self.assertIn("2 Cafe Latte and 1 Garlic Fried Rice sold.", report)
+        self.assertIn("1 order cancelled.", report)
+        self.assertIn("1 order still unpaid.", report)
+        self.assertIn("Table 10 needs cleaning.", report)
+        self.assertNotIn("Kare-Kare", report)
+
+    def test_a_kare_kare_ticket_mentions_shrimp_paste_on_the_side(self):
+        order = _order(8)
+        OrderLine.objects.filter(order=order).update(name="Kare-Kare", quantity=1)
+        self.client.login(username="staff", password="restora")
+
+        ticket = _ticket(self.client.get("/staff/").content.decode(), order.public_number)
+        self.assertIn("1 Kare-Kare.", ticket)
+        self.assertIn("Shrimp paste on the side.", ticket)
+
 
 def _tables_html(body):
     match = re.search(r"<h2\b[^>]*>\s*Table overview\s*</h2>", body)
@@ -325,6 +394,11 @@ def _ticket(body, public_number):
         if public_number in article:
             return article
     return ""
+
+
+def _region(body, element_id):
+    match = re.search(rf'<div id="{element_id}">(.*?)</div>', body, flags=re.S)
+    return match.group(1) if match else ""
 
 
 def _order(table):

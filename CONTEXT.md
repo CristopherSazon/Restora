@@ -42,7 +42,7 @@ _Avoid_: Admin, user
 - Placing an **Order** sets that **Table** to order placed.
 - A **Table** has exactly one status at a time.
 - **Staff** can open the home page and can see every placed **Order** and change its status.
-- **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**.
+- **Staff** sees every **Table** on the order board and can set its status, including needs cleaning. Dragging an **Order** does not change the **Table**. The board names tables that need a waiter, are ready for payment, or need cleaning, and orders that are still received. Each order carries a note from its own lines. A short report counts what sold today, what was cancelled, what is still unpaid, and which tables need cleaning.
 - A **Guest** opens a **Table** by scanning that table's code. The code is unique to the **Table**. A table number in the address does not open it. Scanning a ready **Table** sets it to occupied.
 - The first **Guest** to open a **Table** can add to an **Order** and place it. Other guests at that **Table** can browse the menu only. **Staff** release that hold by setting the table ready or needs cleaning. Marking the order paid sets the table to needs cleaning.
 - **Staff** can replace every table code at close. The previous codes stop opening a **Table**.

@@ -45,6 +45,17 @@
         </div>
       </div>
 
+      <section class="staff-brief" aria-label="Staff brief">
+        <div id="floor-brief">
+          <h2>Right now</h2>
+          <p>{{ floor_line }}</p>
+        </div>
+        <div id="day-report">
+          <h2>Today</h2>
+          <p>{{ day_report }}</p>
+        </div>
+      </section>
+
       <section class="overview" aria-labelledby="table-status-heading">
         <div class="overview-head">
           <div class="section-title">
@@ -159,6 +170,7 @@
                         <li><span>{{ line.quantity }} ×</span> {{ line.name }}</li>
                       {% endfor %}
                     </ul>
+                    <p class="ticket-note">{{ order.kitchen_note }}</p>
                     {% if column.advance %}
                       <button class="ticket-action ticket-advance" type="button" data-status="{{ column.advance }}">
                         {{ column.advance_label }}

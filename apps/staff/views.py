@@ -4,10 +4,13 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from apps.menu.models import MenuItem
 from apps.orders.models import Order
+from apps.staff.brief import day_report, floor_line, kitchen_note
 from apps.tables.models import Table, new_token
 
 
@@ -128,6 +131,18 @@ def board(request):
         for status in OVERVIEW_STATUSES
     ]
     active_count = sum(len(column["orders"]) for column in columns if not column["history"])
+    items_by_name = {item.name: item for item in MenuItem.objects.all()}
+    for order in orders:
+        order.kitchen_note = kitchen_note(order, items_by_name)
+    for table in tables:
+        if table.payment_order is not None:
+            table.payment_order.kitchen_note = kitchen_note(table.payment_order, items_by_name)
+    today = timezone.localdate()
+    todays_orders = [
+        order
+        for order in orders
+        if timezone.localtime(order.created_at).date() == today
+    ]
     return render(
         request,
         "staff/board.html",
@@ -137,6 +152,8 @@ def board(request):
             "table_counts": table_counts,
             "active_count": active_count,
             "status_choices": [(status.value, status.label) for status in OVERVIEW_STATUSES],
+            "floor_line": floor_line(tables, orders),
+            "day_report": day_report(todays_orders, tables),
         },
     )
 

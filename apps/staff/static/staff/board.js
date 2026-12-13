@@ -60,6 +60,8 @@
           window.location.reload();
           return;
         }
+        replaceRegion("floor-brief", doc);
+        replaceRegion("day-report", doc);
         replaceRegion("status-totals", doc);
         replaceRegion("table-list", doc);
         replaceRegion("kitchen-board", doc);

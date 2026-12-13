@@ -232,6 +232,33 @@
   padding: 2rem 0 3rem;
 }
 
+.staff-brief {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.staff-brief h2 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.staff-brief p,
+.ticket-note,
+.sheet-note {
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .overview,
 .kitchen {
   display: flex;
@@ -612,6 +639,7 @@
 @media (min-width: 768px) {
   .staff-bar,
   .board-page { width: min(80rem, calc(100% - 4rem)); }
+  .staff-brief { grid-template-columns: 1fr 1fr; }
   .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

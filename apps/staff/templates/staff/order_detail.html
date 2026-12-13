@@ -1,6 +1,9 @@
 <p class="sheet-kicker">Table {{ order.table.number }}</p>
 <h2 id="payment-sheet-title">Order #{{ order.public_number }}</h2>
 <p class="sheet-status">{{ order.get_status_display }}</p>
+{% if order.kitchen_note %}
+  <p class="sheet-note">{{ order.kitchen_note }}</p>
+{% endif %}
 {% if order.paid %}
   <p class="sheet-status">Paid</p>
 {% endif %}
