@@ -19,6 +19,6 @@
   <span>Subtotal</span>
   <span>${{ order.subtotal|floatformat:2 }}</span>
 </div>
-{% if not order.paid %}
+{% if not order.paid and not readonly %}
   <button class="mark-paid" type="button" data-order="{{ order.id }}">Paid</button>
 {% endif %}

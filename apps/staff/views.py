@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from apps.menu.models import MenuItem
 from apps.orders.models import Order
 from apps.staff.brief import day_report, floor_line, kitchen_note
+from apps.staff.seed import READONLY_GROUP
 from apps.tables.models import Table, new_token
 
 
@@ -23,6 +24,20 @@ def staff_required(view):
         return view(request, *args, **kwargs)
 
     return wrapped
+
+
+def can_change_board(user):
+    return not user.groups.filter(name=READONLY_GROUP).exists()
+
+
+def changes_required(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not can_change_board(request.user):
+            return JsonResponse({"error": "This sign-in can only look."}, status=403)
+        return view(request, *args, **kwargs)
+
+    return staff_required(wrapped)
 
 
 def login_page(request):
@@ -154,11 +169,12 @@ def board(request):
             "status_choices": [(status.value, status.label) for status in OVERVIEW_STATUSES],
             "floor_line": floor_line(tables, orders),
             "day_report": day_report(todays_orders, tables),
+            "readonly": not can_change_board(request.user),
         },
     )
 
 
-@staff_required
+@changes_required
 @require_POST
 def move_order(request, order_id):
     status = request.POST.get("status", "")
@@ -172,7 +188,7 @@ def move_order(request, order_id):
     return JsonResponse({"status": order.status, "label": order.get_status_display()})
 
 
-@staff_required
+@changes_required
 @require_POST
 def mark_order_paid(request, order_id):
     order = get_object_or_404(Order, id=order_id)
@@ -186,7 +202,7 @@ def mark_order_paid(request, order_id):
     return JsonResponse({"paid": True})
 
 
-@staff_required
+@changes_required
 @require_POST
 def update_table(request, number):
     status = request.POST.get("status", "")
@@ -202,7 +218,7 @@ def update_table(request, number):
     return JsonResponse({"status": table.status, "label": table.get_status_display()})
 
 
-@staff_required
+@changes_required
 @require_POST
 def clear_waiter(request, number):
     table = get_object_or_404(Table, number=number)
@@ -211,7 +227,7 @@ def clear_waiter(request, number):
     return redirect("staff-board")
 
 
-@staff_required
+@changes_required
 @require_POST
 def clear_payment(request, number):
     table = get_object_or_404(Table, number=number)
@@ -222,13 +238,15 @@ def clear_payment(request, number):
 
 @staff_required
 def table_codes(request):
+    if not can_change_board(request.user):
+        return redirect("staff-board")
     tables = list(Table.objects.all())
     for table in tables:
         table.scan_url = request.build_absolute_uri(reverse("scan-table", args=[table.token]))
     return render(request, "staff/codes.html", {"tables": tables})
 
 
-@staff_required
+@changes_required
 @require_POST
 def replace_table_codes(request):
     for table in Table.objects.all():

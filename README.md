@@ -1,8 +1,41 @@
 # Restora
 
-A cafe menu guests open from the table, and a staff board for the floor and the kitchen.
+AI-powered restaurant management SaaS
 
-A guest scans the code on a table, browses the menu, builds an order, and places it for that table. Staff sign in to watch every table, move orders through the kitchen, and mark an order paid. Ai Server can answer questions about the menu, suggest a meal for a group, and finish an order that is already on the page.
+An intelligent restaurant management platform that simplifies food ordering, streamlines restaurant operations, and helps restaurant owners make smarter business decisions through AI.
+
+Live demo: https://restora-web-k4x1.onrender.com/
+
+## Overview
+
+Restora allows customers to scan a QR code at their table, browse the restaurant menu, customize their orders, and submit orders directly from their smartphones.
+
+Restaurant staff can manage incoming orders, monitor table availability, and oversee restaurant operations through a centralized dashboard.
+
+With planned AI-powered capabilities, Restora aims to go beyond traditional restaurant ordering by introducing intelligent food recommendations, conversational ordering, kitchen assistance, and business analytics.
+
+## Development Demo
+
+The application is a development demo.
+
+### Demo credentials
+
+Reviewers can open the live site and try it.
+
+| Account | Username | Password | What it can do |
+| --- | --- | --- | --- |
+| Staff | `staff` | `restora` | Change tables and orders on the order board |
+| Reviewer | `reviewer` | `readonly` | Look at the order board. Cannot change a table or an order |
+
+Sign in at https://restora-web-k4x1.onrender.com/staff/login/. Guests do not need an account. On the menu, Try demo opens a table.
+
+### Screenshots
+
+The guest menu and the staff order board.
+
+![Guest menu](docs/screenshots/menu.png)
+
+![Staff order board](docs/screenshots/board.png)
 
 ## Features
 
@@ -18,7 +51,7 @@ A guest scans the code on a table, browses the menu, builds an order, and places
 
 ### Staff board
 
-- **Sign in** — One staff account. After migrate, sign in at `/staff/login/` with `staff` / `restora`.
+- **Sign in** — Staff use `staff` / `restora` and can change the board. Reviewers use `reviewer` / `readonly` and can only look.
 - **Tables** — Every table shows Table ready, Occupied, or Needs cleaning. An order under that line reads Order received, Order preparing, Order ready, or Order served. A paid completed order does not show Order served.
 - **Kitchen** — Orders sit in Received, Preparing, Ready, Completed, and Cancelled. Staff move an order forward, or cancel it while it is still received. Clicking an order opens it. Dragging a ticket does not.
 - **Paid** — Marking an order paid stores that on the order and sets the table to needs cleaning.

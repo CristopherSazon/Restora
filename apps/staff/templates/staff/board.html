@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{% static 'menu/home.css' %}">
   <link rel="stylesheet" href="{% static 'staff/board.css' %}">
 </head>
-<body>
+<body{% if readonly %} data-readonly="true"{% endif %}>
   <div class="staff-shell">
     <header class="staff-header">
       <div class="staff-bar">
@@ -24,7 +24,9 @@
         </a>
         <div class="board-actions">
           <span class="workspace-label">Staff workspace</span>
-          <a class="back-link" href="{% url 'staff-table-codes' %}">Table codes</a>
+          {% if not readonly %}
+            <a class="back-link" href="{% url 'staff-table-codes' %}">Table codes</a>
+          {% endif %}
           <a class="back-link" href="{% url 'home' %}">
             <svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             Back to menu
@@ -42,6 +44,9 @@
           <p class="staff-kicker">The Restora workspace</p>
           <h1>Order board<span class="staff-dot">.</span></h1>
           <p>A little overview of what's happening in the kitchen.</p>
+          {% if readonly %}
+            <p>This sign-in can look at the board. It cannot change a table or an order.</p>
+          {% endif %}
         </div>
       </div>
 
@@ -83,12 +88,20 @@
                 <h3>Table {{ table.number }}</h3>
                 <span class="status-dot" data-status="{{ table.overview_status }}" aria-hidden="true"></span>
               </div>
-              <label class="sr-only" for="table-status-{{ table.number }}">Status for table {{ table.number }}</label>
-              <select id="table-status-{{ table.number }}" class="table-status" data-table="{{ table.number }}">
-                {% for value, label in status_choices %}
-                  <option value="{{ value }}" {% if table.overview_status == value %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
+              {% if readonly %}
+                <p class="table-status">
+                  {% for value, label in status_choices %}
+                    {% if table.overview_status == value %}{{ label }}{% endif %}
+                  {% endfor %}
+                </p>
+              {% else %}
+                <label class="sr-only" for="table-status-{{ table.number }}">Status for table {{ table.number }}</label>
+                <select id="table-status-{{ table.number }}" class="table-status" data-table="{{ table.number }}">
+                  {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if table.overview_status == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              {% endif %}
               {% if table.kitchen_line %}
                 <p class="order-progress">{{ table.kitchen_line }}</p>
               {% endif %}
@@ -96,7 +109,7 @@
                 <form class="waiter-call" method="post" action="{% url 'staff-clear-waiter' table.number %}">
                   {% csrf_token %}
                   <span>Needs waiter</span>
-                  <button type="submit">Clear</button>
+                  {% if not readonly %}<button type="submit">Clear</button>{% endif %}
                 </form>
               {% endif %}
               {% if table.needs_payment %}
@@ -106,7 +119,7 @@
                 </div>
                 <template id="order-detail-{{ table.number }}">
                   {% if table.payment_order %}
-                    {% include "staff/order_detail.html" with order=table.payment_order %}
+                    {% include "staff/order_detail.html" with order=table.payment_order readonly=readonly %}
                   {% else %}
                     <p class="sheet-kicker">Table {{ table.number }}</p>
                     <h2 id="payment-sheet-title">No order yet</h2>
@@ -151,7 +164,7 @@
               <div class="column-cards">
                 <p class="column-empty" {% if column.orders %}hidden{% endif %}>Nothing here</p>
                 {% for order in column.orders %}
-                  <article class="ticket" draggable="true" data-order="{{ order.id }}">
+                  <article class="ticket"{% if not readonly %} draggable="true"{% endif %} data-order="{{ order.id }}">
                     <div class="ticket-head">
                       <div>
                         <p class="ticket-number">Order #{{ order.public_number }}</p>
@@ -171,17 +184,17 @@
                       {% endfor %}
                     </ul>
                     <p class="ticket-note">{{ order.kitchen_note }}</p>
-                    {% if column.advance %}
+                    {% if column.advance and not readonly %}
                       <button class="ticket-action ticket-advance" type="button" data-status="{{ column.advance }}">
                         {{ column.advance_label }}
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                       </button>
                     {% endif %}
-                    {% if column.value == 'received' %}
+                    {% if column.value == 'received' and not readonly %}
                       <button class="ticket-action ticket-cancel" type="button" data-status="cancelled">Cancel order</button>
                     {% endif %}
                     <template id="order-sheet-{{ order.id }}">
-                      {% include "staff/order_detail.html" with order=order %}
+                      {% include "staff/order_detail.html" with order=order readonly=readonly %}
                     </template>
                   </article>
                 {% endfor %}

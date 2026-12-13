@@ -200,6 +200,29 @@ class StaffBoardTests(TestCase):
         self.client.get(f"/t/{fresh}/")
         self.assertIn("You're at table 3", self.client.get("/").content.decode())
 
+    def test_a_reviewer_can_look_and_cannot_change_the_board(self):
+        self.client.login(username="reviewer", password="readonly")
+        page = self.client.get("/staff/")
+        self.assertContains(page, "This sign-in can look at the board.")
+        self.assertNotContains(page, "<select")
+        self.assertNotContains(page, "Table codes")
+
+        order = _order(1)
+        moved = self.client.post(f"/staff/orders/{order.id}/", {"status": "preparing"})
+        self.assertEqual(moved.status_code, 403)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.RECEIVED)
+
+        paid = self.client.post(f"/staff/orders/{order.id}/paid/")
+        self.assertEqual(paid.status_code, 403)
+        order.refresh_from_db()
+        self.assertFalse(order.paid)
+
+        status = self.client.post("/staff/tables/1/", {"status": "needs_cleaning"})
+        self.assertEqual(status.status_code, 403)
+        self.assertEqual(Table.objects.get(number=1).status, Table.Status.READY)
+        self.assertRedirects(self.client.get("/staff/tables/codes/"), "/staff/")
+
     def test_a_guest_cannot_change_a_table_status(self):
         response = self.client.post("/staff/tables/4/", {"status": "paid"})
 

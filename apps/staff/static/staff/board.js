@@ -1,5 +1,6 @@
 (function () {
   const token = document.querySelector("[name=csrfmiddlewaretoken]").value;
+  const lookOnly = document.body.dataset.readonly === "true";
   const paymentSheet = document.getElementById("payment-sheet");
   const paymentBody = document.getElementById("payment-sheet-body");
   let dragging = false;
@@ -76,6 +77,9 @@
   }
 
   document.addEventListener("dragstart", function (event) {
+    if (lookOnly) {
+      return;
+    }
     const ticket = event.target.closest(".ticket");
     if (!ticket) {
       return;
@@ -114,6 +118,9 @@
   });
 
   document.addEventListener("drop", function (event) {
+    if (lookOnly) {
+      return;
+    }
     const column = event.target.closest(".column");
     if (!column) {
       return;
@@ -141,7 +148,7 @@
 
   document.addEventListener("click", function (event) {
     const action = event.target.closest(".ticket-action");
-    if (action) {
+    if (action && !lookOnly) {
       const ticket = action.closest(".ticket");
       const data = new FormData();
       data.append("status", action.dataset.status);
@@ -164,7 +171,7 @@
     }
 
     const paid = event.target.closest(".mark-paid");
-    if (paid) {
+    if (paid && !lookOnly) {
       paid.disabled = true;
       fetch("/staff/orders/" + paid.dataset.order + "/paid/", {
         method: "POST",
@@ -199,7 +206,7 @@
 
   document.addEventListener("change", function (event) {
     const select = event.target.closest("select.table-status");
-    if (!select) {
+    if (!select || lookOnly) {
       return;
     }
     const data = new FormData();
