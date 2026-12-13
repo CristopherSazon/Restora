@@ -10,3 +10,9 @@ media/
 staticfiles/
 *.log
 .scratch
+
+# Cursor local state. The agents rule is committed.
+.cursor/*
+!.cursor/rules/
+.cursor/rules/*
+!.cursor/rules/agents.mdc
