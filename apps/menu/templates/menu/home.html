@@ -157,8 +157,7 @@
           <footer class="site-footer menu-footer">
             <span class="footer-brand">restora.</span>
             <span>Good food tastes better together.</span>
-            <span>Sample menu · Prices shown in USD</span>
-            <a href="{% url 'staff-login' %}">Staff</a>
+            <a href="{% url 'staff-login' %}">Staff workspace</a>
           </footer>
         </div>
       </section>
@@ -175,8 +174,7 @@
       <footer class="site-footer desk-footer">
         <span class="footer-brand">restora.</span>
         <span>Good food tastes better together.</span>
-        <span>Sample menu · Prices shown in USD</span>
-        <a href="{% url 'staff-login' %}">Staff</a>
+        <a href="{% url 'staff-login' %}">Staff workspace</a>
       </footer>
     </main>
   </div>
@@ -215,13 +213,12 @@
           <p class="order-note">This table already has a submitted order.</p>
           <a class="unavailable place-order" href="{% url 'order' submitted_order.id %}">View your order</a>
         {% elif can_place %}
-          <p class="order-note">Placing this order saves it for your table. The kitchen is not notified automatically.</p>
+          <p class="order-note">Placing this order saves it for your table.</p>
           <button class="unavailable place-order" id="place-order" type="button" disabled>Place order</button>
         {% elif view_only %}
           <p class="order-note">Someone else is ordering for this table.</p>
           <button class="unavailable" type="button" disabled>Ordering unavailable</button>
         {% else %}
-          <p class="order-note">This is a sample menu. Online ordering is not connected yet, so no order will be sent to the kitchen.</p>
           <button class="unavailable" type="button" disabled>Ordering unavailable</button>
         {% endif %}
         </div>
