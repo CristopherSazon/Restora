@@ -9,7 +9,7 @@ A person browsing the menu and building an order, with no account.
 _Avoid_: User, customer, diner
 
 **Menu item**:
-A food or drink a guest can add to an order. It has a name, description, a price in US dollars, a photo, one category, a display order, and an optional badge such as BESTSELLER.
+A food or drink a guest can add to an order. It has a name, description, a price in US dollars, a photo, one category, a display order, an optional badge such as BESTSELLER, and four facts: vegetarian, spicy, shrimp paste, and nuts.
 _Avoid_: Product, dish, SKU
 
 **Category**:
@@ -33,8 +33,8 @@ _Avoid_: Admin, user
 - A **Menu item** belongs to exactly one **Category**.
 - A **Category** has zero or more **Menu items**.
 - A **Guest** has at most one **Order** at a time.
-- A **Guest** can talk with Ai Server about the menu. The conversation stays on the page, and each reply uses the earlier messages. The answer uses only **Menu items** that exist. The **Guest** who can order may add those items. Other guests see the suggestion only. Adding an item can suggest one other item from the menu. If a description does not say, the answer says the menu does not say.
-- A **Guest** can give a budget and how many people, or ask Ai Server to order on a budget. Ai Server then asks for a budget, how many people, and a kind of food, and suggests **For sharing** dishes that fit, with enough trays for the whole party, keeping the total at or under the budget.
+- A **Guest** can talk with Ai Server about the menu. The conversation stays on the page, and each reply uses the earlier messages. The answer uses only **Menu items** that exist. The **Guest** who can order may add those items. Other guests see the suggestion only. Adding an item can suggest one other item from the menu. A question about vegetarian, spicy, shrimp paste, or nuts gets a yes or no from those facts. If a description does not say, and the question is not one of those facts, the answer says the menu does not say.
+- A **Guest** can give a budget, how many people, and limits such as vegetarian or no shrimp paste, or ask Ai Server to order on a budget. Ai Server suggests **For sharing** dishes that fit those limits, with enough trays, keeping the total at or under the budget. If no meal fits, nothing is added.
 - An **Order** is made of **Menu items**. A line is shown only while its quantity is at least 1.
 - A placed **Order** belongs to exactly one **Table**.
 - A **Table** knows its submitted **Order** after the first one is placed, and while that order is received, preparing, or ready.

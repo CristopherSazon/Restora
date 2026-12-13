@@ -3,7 +3,8 @@ from decimal import Decimal
 from django.test import TestCase
 
 from apps.menu.catalog import categories, menu_items
-from apps.menu.seed import SHARING
+from apps.menu.models import MenuItem
+from apps.menu.seed import DIET, ITEMS, SHARING
 
 
 class MenuCatalogTests(TestCase):
@@ -43,6 +44,16 @@ class MenuCatalogTests(TestCase):
                 ],
             ],
         )
+
+    def test_every_seeded_item_has_diet_facts(self):
+        names = [row[4] for row in ITEMS] + [row[3] for row in SHARING]
+        self.assertEqual(sorted(DIET), sorted(names))
+        for name, flags in DIET.items():
+            item = MenuItem.objects.get(name=name)
+            self.assertEqual(
+                (item.vegetarian, item.spicy, item.shrimp_paste, item.nuts),
+                flags,
+            )
 
     def test_one_category_returns_only_its_items(self):
         self.assertEqual(

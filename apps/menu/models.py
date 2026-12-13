@@ -25,6 +25,10 @@ class MenuItem(models.Model):
     display_order = models.PositiveSmallIntegerField()
     photo = models.CharField(max_length=120)
     serves = models.PositiveSmallIntegerField(default=1)
+    vegetarian = models.BooleanField(default=False)
+    spicy = models.BooleanField(default=False)
+    shrimp_paste = models.BooleanField(default=False)
+    nuts = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["display_order"]

@@ -2,14 +2,24 @@ import json
 
 from apps.ai.services.llm_service import AIError, complete
 from apps.ai.services.prompt_service import render
+from apps.menu.ai.diet import diet_answer
 from apps.menu.ai.group_meal import headcount, money_amount, party_request, plan_meal
 from apps.menu.ai.recommendations import from_model
 from apps.menu.catalog import menu_items
 
 
+def _facts(item):
+    return " | ".join((
+        f"vegetarian: {'yes' if item.vegetarian else 'no'}",
+        f"spicy: {'yes' if item.spicy else 'no'}",
+        f"shrimp paste: {'yes' if item.shrimp_paste else 'no'}",
+        f"nuts: {'yes' if item.nuts else 'no'}",
+    ))
+
+
 def instructions(items, can_add, added):
     lines = "\n".join(
-        f"{item.id} | {item.name} | {item.category} | ${item.price} | feeds {item.serves} | {item.description}"
+        f"{item.id} | {item.name} | {item.category} | ${item.price} | feeds {item.serves} | {_facts(item)} | {item.description}"
         for item in items
     )
     added_line = f"The guest just added {added.name}." if added else "The guest has not just added an item."
@@ -20,8 +30,8 @@ def instructions(items, can_add, added):
         "The messages are one conversation. Answer the latest one.",
         "For sharing dishes are trays for the table. The feeds number is how many people one tray covers. "
         "If they want a group meal and leave out a budget or how many people, ask for the missing number and leave add empty.",
-        "If they ask what is in an item, or whether it is vegetarian or contains something, "
-        "answer only from that item's name, category, and description. "
+        "If they ask what is in an item, answer only from that item's name, category, and description. "
+        "Vegetarian, spicy, shrimp paste, and nuts are yes or no facts on each line. Answer those from the facts. "
         "If the menu text does not say, say that the menu does not say.",
         "picks are the items that answer the question, at most 3, each with a short reason.",
         "add is filled only when they ask you to add or order something. Each quantity is a whole number.",
@@ -36,7 +46,8 @@ def instructions(items, can_add, added):
 
 
 def answer(message, added_id, can_add, history=None):
-    items = {item.id: item for item in menu_items()}
+    rows = menu_items()
+    items = {item.id: item for item in rows}
     added = items.get(_number(added_id))
     text = " ".join(str(message or "").split())[:400]
     guided = guided_order(text, history, can_add)
@@ -44,7 +55,10 @@ def answer(message, added_id, can_add, history=None):
         return guided
     party = party_request(text)
     if party is not None:
-        return plan_meal(party["budget"], party["people"], can_add)
+        return plan_meal(party["budget"], party["people"], can_add, text)
+    diet = diet_answer(text, rows)
+    if diet is not None:
+        return diet
     if not text and added is None:
         raise AIError("Ask about the menu.")
     user = text or f"Suggest one pairing for {added.name}."

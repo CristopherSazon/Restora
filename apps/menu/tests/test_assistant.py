@@ -192,6 +192,65 @@ class MenuAssistantTests(TestCase):
         self.assertIn("over $15.00", body["reply"])
         self.assertEqual(body["add"], [])
 
+    def test_a_party_meal_keeps_the_budget_and_the_diet_limits(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({
+                    "message": "Six people, $80, one vegetarian, nobody gets shrimp paste.",
+                }),
+                content_type="application/json",
+            )
+
+        complete.assert_not_called()
+        body = response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(body["add"], [])
+        names = [pick["name"] for pick in body["picks"]]
+        self.assertIn("Ensaladang Talong", names)
+        self.assertNotIn("Pinakbet", names)
+        self.assertNotIn("Kare-Kare", names)
+        self.assertNotIn("Bicol Express", names)
+        self.assertNotIn("Laing", names)
+        total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
+        self.assertLessEqual(total, Decimal("80.00"))
+        self.assertGreater(total, Decimal("0"))
+        for pick in body["picks"]:
+            item = MenuItem.objects.get(name=pick["name"])
+            self.assertFalse(item.shrimp_paste)
+            needed = 1 if item.name == "Ensaladang Talong" else 6
+            self.assertGreaterEqual(item.serves * pick["quantity"], needed)
+
+    def test_a_vegetarian_party_over_budget_adds_nothing(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "Six people, $15, vegetarian"}),
+                content_type="application/json",
+            )
+
+        complete.assert_not_called()
+        body = response.json()
+        self.assertIn("over $15.00", body["reply"])
+        self.assertEqual(body["picks"], [])
+        self.assertEqual(body["add"], [])
+
+    def test_a_vegetarian_party_uses_only_vegetarian_trays(self):
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({"message": "for 4 people, budget $80, vegetarian"}),
+            content_type="application/json",
+        )
+        body = response.json()
+        names = [pick["name"] for pick in body["picks"]]
+        self.assertTrue(names)
+        self.assertNotIn("Pinakbet", names)
+        self.assertNotIn("Kare-Kare", names)
+        for name in names:
+            self.assertTrue(MenuItem.objects.get(name=name).vegetarian)
+        total = sum((Decimal(pick["price"]) for pick in body["picks"]), Decimal("0"))
+        self.assertLessEqual(total, Decimal("80.00"))
+
     def test_a_sharing_dish_pairs_with_another_tray(self):
         adobo = MenuItem.objects.get(name="Chicken Adobo")
         rice = MenuItem.objects.get(name="Garlic Fried Rice")
@@ -210,10 +269,94 @@ class MenuAssistantTests(TestCase):
             )
         self.assertEqual(response.json()["pairing"]["name"], "Garlic Fried Rice")
 
+    def test_a_diet_fact_is_a_yes_or_a_no(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            refused = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "is the kare-kare vegetarian?"}),
+                content_type="application/json",
+            )
+            nuts = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "does pesto pasta have nuts?"}),
+                content_type="application/json",
+            )
+            mild = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "is chicken adobo spicy?"}),
+                content_type="application/json",
+            )
+            paste = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "does pinakbet have shrimp paste?"}),
+                content_type="application/json",
+            )
+
+        complete.assert_not_called()
+        self.assertEqual(refused.json()["reply"], "No. Kare-Kare is not vegetarian.")
+        self.assertEqual(refused.json()["add"], [])
+        self.assertEqual(refused.json()["picks"][0]["reason"], "Not vegetarian.")
+        self.assertEqual(nuts.json()["reply"], "Yes. Pesto Pasta has nuts.")
+        self.assertEqual(mild.json()["reply"], "No. Chicken Adobo is not spicy.")
+        self.assertEqual(paste.json()["reply"], "Yes. Pinakbet has shrimp paste.")
+
+    def test_a_diet_question_lists_only_the_matching_items(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            vegetarian = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "what is vegetarian?"}),
+                content_type="application/json",
+            )
+            without_nuts = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "something with no nuts"}),
+                content_type="application/json",
+            )
+
+        complete.assert_not_called()
+        names = [pick["name"] for pick in vegetarian.json()["picks"]]
+        self.assertIn("are vegetarian.", vegetarian.json()["reply"])
+        self.assertIn("Falafel Salad", names)
+        self.assertIn("Ensaladang Talong", names)
+        self.assertNotIn("Kare-Kare", names)
+        self.assertNotIn("Pinakbet", names)
+        clear = [pick["name"] for pick in without_nuts.json()["picks"]]
+        self.assertIn("do not have nuts.", without_nuts.json()["reply"])
+        self.assertIn("Cafe Latte", clear)
+        self.assertNotIn("Pesto Pasta", clear)
+        self.assertNotIn("Kare-Kare", clear)
+
+    def test_two_salads_can_disagree(self):
+        response = self.client.post(
+            "/menu/ask/",
+            data=json.dumps({"message": "are the salads vegetarian?"}),
+            content_type="application/json",
+        )
+        self.assertEqual(
+            response.json()["reply"],
+            "Chicken Caesar Salad is not vegetarian. Falafel Salad is vegetarian.",
+        )
+
+    def test_vegan_is_not_a_fact_on_the_menu(self):
+        with patch("apps.menu.ai.order_assistant.complete") as complete:
+            response = self.client.post(
+                "/menu/ask/",
+                data=json.dumps({"message": "is the falafel vegan?"}),
+                content_type="application/json",
+            )
+        complete.assert_not_called()
+        self.assertEqual(response.json()["reply"], "The menu does not say whether that is vegan.")
+        self.assertEqual(response.json()["picks"], [])
+
     def test_the_answer_stays_inside_the_menu_text(self):
         text = instructions(menu_items(), False, None)
         self.assertIn("does not say", text)
         self.assertIn("Smashed avocado, poached eggs, chili flakes & sourdough.", text)
+        line = next(line for line in text.splitlines() if "Kare-Kare" in line)
+        self.assertIn("vegetarian: no", line)
+        self.assertIn("spicy: no", line)
+        self.assertIn("shrimp paste: yes", line)
+        self.assertIn("nuts: yes", line)
 
     def test_the_assistant_says_when_it_is_not_set_up(self):
         with patch.dict("os.environ", {"GROQ_API_KEY": ""}):

@@ -50,6 +50,56 @@ SHARING = (
 )
 
 
+# vegetarian, spicy, shrimp paste, nuts. Eggs and dairy stay vegetarian.
+# Pesto counts as nuts. Peanut sauce counts as nuts. Shrimp paste is not vegetarian.
+DIET = {
+    "Avocado Toast": (True, True, False, False),
+    "Berry Pancakes": (True, False, False, False),
+    "Breakfast Bun": (True, False, False, False),
+    "Cafe Latte": (True, False, False, False),
+    "Flat White": (True, False, False, False),
+    "Maple Pancakes": (True, False, False, False),
+    "Chicken Avocado Sandwich": (False, False, False, False),
+    "Mediterranean Grain Bowl": (True, False, False, False),
+    "Tomato Mozzarella Panini": (True, False, False, False),
+    "Chicken Caesar Salad": (False, False, False, False),
+    "Mushroom Swiss Burger": (False, False, False, False),
+    "Salmon Grain Bowl": (False, False, False, False),
+    "Roasted Vegetable Wrap": (True, False, False, False),
+    "Tomato Soup & Grilled Cheese": (True, False, False, False),
+    "Pesto Pasta": (True, False, False, True),
+    "Falafel Salad": (True, False, False, False),
+    "Garlic Fried Rice": (True, False, False, False),
+    "Lumpiang Shanghai": (False, False, False, False),
+    "Pancit Canton": (False, False, False, False),
+    "Pancit Palabok": (False, False, False, False),
+    "Chicken Adobo": (False, False, False, False),
+    "Pork Adobo": (False, False, False, False),
+    "Bicol Express": (False, True, True, False),
+    "Lechon Kawali": (False, False, False, False),
+    "Inihaw na Liempo": (False, False, False, False),
+    "Sinigang na Baboy": (False, False, False, False),
+    "Kare-Kare": (False, False, True, True),
+    "Beef Caldereta": (False, False, False, False),
+    "Crispy Pata": (False, False, False, False),
+    "Pinakbet": (False, False, True, False),
+    "Laing": (False, True, True, False),
+    "Ensaladang Talong": (True, False, False, False),
+}
+
+
+def apply_diet(apps, schema_editor):
+    MenuItem = apps.get_model("menu", "MenuItem")
+    for name, flags in DIET.items():
+        vegetarian, spicy, shrimp_paste, nuts = flags
+        MenuItem.objects.filter(name=name).update(
+            vegetarian=vegetarian,
+            spicy=spicy,
+            shrimp_paste=shrimp_paste,
+            nuts=nuts,
+        )
+
+
 def load_sharing(apps, schema_editor):
     MenuCategory = apps.get_model("menu", "MenuCategory")
     MenuItem = apps.get_model("menu", "MenuItem")

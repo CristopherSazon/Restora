@@ -20,6 +20,10 @@ class Item:
     display_order: int
     photo: str
     serves: int
+    vegetarian: bool
+    spicy: bool
+    shrimp_paste: bool
+    nuts: bool
 
 
 def categories():
@@ -48,4 +52,8 @@ def _item(item):
         display_order=item.display_order,
         photo=item.photo,
         serves=item.serves,
+        vegetarian=item.vegetarian,
+        spicy=item.spicy,
+        shrimp_paste=item.shrimp_paste,
+        nuts=item.nuts,
     )
