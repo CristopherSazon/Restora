@@ -14,14 +14,6 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/.
-
-Migrations seed the menu, tables 1–12, and a staff account:
-
-- Sign in at http://127.0.0.1:8000/staff/login/
-- Username `staff`
-- Password `restora`
-
 Copy `.env.example` to `.env`. Set `SECRET_KEY` to a long random string. `DEBUG=true` is for local running. Set `GROQ_API_KEY` for Ai Server. Without it, the menu still works and the assistant says it is not set up. Optional: `MENU_AI_MODEL` (default `llama-3.3-70b-versatile`).
 
 ## Tests
