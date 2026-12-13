@@ -7,7 +7,7 @@ from apps.menu.ai.finish_order import finish_order, wants_finish
 from apps.menu.ai.group_meal import headcount, money_amount, party_request, plan_meal
 from apps.menu.ai.recommendations import from_model
 from apps.menu.ai.spoken_order import constraint_instructions, read_constraints, wants_spoken_order
-from apps.menu.catalog import menu_items
+from apps.menu.dtos import menu_items
 
 
 def _facts(item):

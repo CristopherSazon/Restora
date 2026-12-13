@@ -3,7 +3,7 @@ from decimal import Decimal
 from itertools import combinations
 from math import ceil
 
-from apps.menu.catalog import menu_items
+from apps.menu.dtos import menu_items
 
 PEOPLE = re.compile(
     r"\b(\d{1,2})\s*(?:people|persons|person|guests|pax)\b"

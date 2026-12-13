@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.test import Client, TestCase
 
 from apps.menu.ai.order_assistant import instructions
-from apps.menu.catalog import menu_items
+from apps.menu.dtos import menu_items
 from apps.menu.models import MenuItem
 from apps.menu.tests.test_home import _scan
 

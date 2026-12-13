@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from apps.menu.catalog import categories, menu_items
+from apps.menu.dtos import categories, menu_items
 from apps.menu.models import MenuItem
 from apps.menu.seed import DIET, ITEMS, SHARING
 

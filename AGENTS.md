@@ -24,7 +24,7 @@ The harness for now is three folders: `docs/adr/`, `docs/conventions/`, and `doc
 | The model client | `apps/ai/` |
 | Settings, the production process, this harness | `restora/`, `docs/` |
 
-Read `docs/conventions/architecture.md` before adding a module.
+Read `docs/conventions/architecture.md` before adding a module. Queries and rules belong in that app's `services/` package. Views call it and do not query the database.
 
 ## Guides (`docs/conventions/`)
 

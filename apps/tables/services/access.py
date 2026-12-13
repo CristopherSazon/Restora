@@ -20,6 +20,10 @@ def remember_table(request, table):
         table.save(update_fields=["status"])
 
 
+def forget_table(request):
+    request.session.pop(SESSION_KEY, None)
+
+
 def guest_can_order(request, table):
     if request.user.is_authenticated and request.user.is_staff:
         return False
