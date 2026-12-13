@@ -1,6 +1,11 @@
-# Restora
+# Restora – AI-Powered Restaurant Management Platform
 
-AI-powered restaurant management SaaS
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+
+> 🚧 **Work in Progress**
+>
+> Restora is currently under active development.
+> Features, functionality, and documentation are subject to change.
 
 An intelligent restaurant management platform that simplifies food ordering, streamlines restaurant operations, and helps restaurant owners make smarter business decisions through AI.
 
@@ -151,20 +156,6 @@ Set these in the Render environment:
 - `GROQ_API_KEY` — only if you want Ai Server
 - `DATABASE_URL` — from the linked Postgres database. The URL should use SSL.
 - `REDIS_URL` — from the linked Key Value instance.
-
-## Roadmap
-
-- [x] Table code ordering
-- [x] Menu
-- [x] Order and place it for a table
-- [x] Staff sign-in and kitchen board
-- [x] Table status
-- [x] Paid on the order
-- [x] Menu questions, a group meal, and finish this order
-- [x] Floor line, kitchen note, and today's report
-- [ ] Ask the owner about sales in ordinary language
-- [ ] Estimate what will sell from past orders
-- [ ] Online payment
 
 ## Security
 
