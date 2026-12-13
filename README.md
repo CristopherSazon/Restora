@@ -10,11 +10,14 @@ Python 3.12.
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env`. Set `SECRET_KEY` to a long random string. `DEBUG=true` is for local running. Set `DATABASE_URL` to a Postgres database. The local database is `restora` on `127.0.0.1:5432`. Set `GROQ_API_KEY` for Ai Server. Without it, the menu still works and the assistant says it is not set up. Optional: `MENU_AI_MODEL` (default `llama-3.3-70b-versatile`).
+
+```bash
 python manage.py migrate
 python manage.py runserver
 ```
-
-Copy `.env.example` to `.env`. Set `SECRET_KEY` to a long random string. `DEBUG=true` is for local running. Set `GROQ_API_KEY` for Ai Server. Without it, the menu still works and the assistant says it is not set up. Optional: `MENU_AI_MODEL` (default `llama-3.3-70b-versatile`).
 
 ## Tests
 
@@ -37,5 +40,4 @@ Set these in the Render environment:
 - `DEBUG=false`
 - `ALLOWED_HOSTS` — the service hostname, such as `restora-web-k4x1.onrender.com`
 - `GROQ_API_KEY` — only if you want Ai Server
-
-The database is SQLite. On Render the filesystem is ephemeral unless you attach a disk, so orders and table changes are lost when the service restarts.
+- `DATABASE_URL` — from a Render Postgres database linked to the service. Render sets this when the database is connected. The URL should use SSL.

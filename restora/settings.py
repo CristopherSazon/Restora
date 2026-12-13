@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -112,11 +113,36 @@ WSGI_APPLICATION = 'restora.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+def _postgres(url):
+    parsed = urlparse(url)
+    if parsed.scheme.lower() not in {"postgres", "postgresql"}:
+        raise RuntimeError("DATABASE_URL must start with postgres://")
+    name = unquote(parsed.path.lstrip("/"))
+    if not name:
+        raise RuntimeError("DATABASE_URL is missing a database name.")
+    config = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": name,
+        "USER": unquote(parsed.username) if parsed.username else "",
+        "PASSWORD": unquote(parsed.password) if parsed.password else "",
+        "HOST": parsed.hostname or "",
+        "PORT": str(parsed.port or ""),
+        "CONN_MAX_AGE": 600,
     }
+    sslmode = parse_qs(parsed.query).get("sslmode", [""])[0]
+    if not sslmode and os.environ.get("RENDER") == "true":
+        sslmode = "require"
+    if sslmode:
+        config["OPTIONS"] = {"sslmode": sslmode}
+    return config
+
+
+_database_url = os.environ.get("DATABASE_URL", "")
+if not _database_url:
+    raise RuntimeError("Set DATABASE_URL in the environment.")
+
+DATABASES = {
+    "default": _postgres(_database_url),
 }
 
 
