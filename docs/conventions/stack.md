@@ -14,7 +14,7 @@ The stack is the one already in this repository. Adding a framework, a second to
 | Production | Gunicorn and WhiteNoise. `collectstatic` runs before Gunicorn starts, because WhiteNoise lists `staticfiles/` when the process loads. |
 | Secrets | Environment variables. Local source of truth is `.env`, copied from `.env.example`. `.env` is gitignored. |
 | Dependencies | `requirements.txt`. |
-| Tests | `django.test.TestCase`. Command: `python manage.py test`. |
+| Tests | `django.test.TestCase`. Command: `python manage.py test`. GitHub Actions runs that command on every push and pull request, with Postgres 16 and Redis. |
 | Deploy | Render, one Python web service. No blueprint. Postgres and Key Value are linked so Render sets `DATABASE_URL` and `REDIS_URL`. |
 
 ## Local commands
