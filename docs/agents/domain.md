@@ -12,6 +12,7 @@
 restora/
 ├── CONTEXT.md
 ├── AGENTS.md
+├── CLAUDE.md
 ├── docs/adr/
 ├── docs/conventions/
 └── docs/agents/

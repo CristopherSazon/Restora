@@ -3,6 +3,6 @@ description: Restora agent instructions
 alwaysApply: true
 ---
 
-Read `AGENTS.md` at the restora repo root before any task. It is the single index of engineering law: principles, the guides under `docs/conventions/`, the glossary in `CONTEXT.md`, and the ADRs. Follow it exactly. When a guide and your instinct disagree, the guide wins. A change to a guide is made in the same session.
+Read `AGENTS.md` at the restora repo root before any task. It is the single index of engineering law: principles, the guides under `docs/conventions/`, the glossary in `CONTEXT.md`, the ADRs, and the Cinco workflow. Follow it exactly. When a guide and your instinct disagree, the guide wins. A change to a guide is made in the same session.
 
 Read `docs/conventions/` and follow every file in it before editing this repository.
