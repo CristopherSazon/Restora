@@ -10,7 +10,7 @@ One Django project. A change lands in the app that already owns that behaviour.
 | `apps.staff` | Sign-in and the order board |
 | `apps.ai` | The HTTP client that talks to the model |
 
-`restora/settings.py` reads the environment. `restora/wsgi.py` is the production entry.
+`resto/settings.py` reads the environment. `resto/wsgi.py` is the production entry.
 
 Each app keeps its queries and rules in `services/`. A view calls that package, then renders or redirects. It does not query the database and it does not decide the business outcome. A module that defines dataclasses is named `dtos.py`.
 

@@ -1,6 +1,6 @@
-# Restora
+# Resto
 
-Restora is a cafe menu a guest browses on the home page. This context covers that menu, the guest's current order, a placed order for a table, and the staff board.
+Resto is a cafe menu a guest browses on the home page. This context covers that menu, the guest's current order, a placed order for a table, and the staff board.
 
 ## Language
 

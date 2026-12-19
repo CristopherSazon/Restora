@@ -28,4 +28,4 @@ class OpenAIClientTests(TestCase):
             with patch("apps.ai.clients.openai_client.urllib.request.urlopen", urlopen):
                 chat("system", [{"role": "user", "content": "user"}], "model")
 
-        self.assertEqual(captured["agent"], "restora")
+        self.assertEqual(captured["agent"], "resto")

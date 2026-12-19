@@ -1,10 +1,10 @@
-# Restora – AI-Powered Restaurant Management Platform
+# Resto – AI-Powered Restaurant Management Platform
 
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
 > 🚧 **Work in Progress**
 >
-> Restora is currently under active development.
+> Resto is currently under active development.
 > Features, functionality, and documentation are subject to change.
 
 An intelligent restaurant management platform that simplifies food ordering, streamlines restaurant operations, and helps restaurant owners make smarter business decisions through AI.
@@ -13,11 +13,11 @@ Live demo: https://restora-web-k4x1.onrender.com/
 
 ## Overview
 
-Restora allows customers to scan a QR code at their table, browse the restaurant menu, customize their orders, and submit orders directly from their smartphones.
+Resto allows customers to scan a QR code at their table, browse the restaurant menu, customize their orders, and submit orders directly from their smartphones.
 
 Restaurant staff can manage incoming orders, monitor table availability, and oversee restaurant operations through a centralized dashboard.
 
-With planned AI-powered capabilities, Restora aims to go beyond traditional restaurant ordering by introducing intelligent food recommendations, conversational ordering, kitchen assistance, and business analytics.
+With planned AI-powered capabilities, Resto aims to go beyond traditional restaurant ordering by introducing intelligent food recommendations, conversational ordering, kitchen assistance, and business analytics.
 
 ## Development Demo
 
@@ -97,7 +97,7 @@ restora/
 │   ├── tables/
 │   ├── orders/
 │   └── staff/
-├── restora/
+├── resto/
 ├── manage.py
 ├── requirements.txt
 └── README.md
@@ -146,7 +146,7 @@ Create a Python web service. Do not use a blueprint. Link a Postgres database an
 | Setting | Value |
 | --- | --- |
 | Build command | `pip install -r requirements.txt` |
-| Start command | `python manage.py collectstatic --noinput && python manage.py migrate && gunicorn restora.wsgi:application --bind 0.0.0.0:$PORT` |
+| Start command | `python manage.py collectstatic --noinput && python manage.py migrate && gunicorn resto.wsgi:application --bind 0.0.0.0:$PORT` |
 
 Set these in the Render environment:
 

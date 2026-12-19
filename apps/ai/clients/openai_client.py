@@ -41,7 +41,7 @@ def post(path, body):
         headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
-            "User-Agent": "restora",
+            "User-Agent": "resto",
         },
     )
     try:

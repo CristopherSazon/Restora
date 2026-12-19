@@ -18,6 +18,8 @@ class HomePageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         body = response.content.decode()
+        self.assertIn("<title>Resto | A little goodness, all day</title>", body)
+        self.assertNotIn("Restora", body)
         self.assertIn("Good food,", body)
         self.assertIn("good mood.", body)
         self.assertIn("No table detected", body)

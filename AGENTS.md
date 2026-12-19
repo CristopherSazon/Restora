@@ -1,6 +1,6 @@
-# Agent instructions — Restora
+# Agent instructions — Resto
 
-Restora is a cafe ordering app. A guest scans a table code, browses the menu, and places an order. Staff watch the tables and move orders through the kitchen. Ai Server answers from menu items that exist.
+Resto is a cafe ordering app. A guest scans a table code, browses the menu, and places an order. Staff watch the tables and move orders through the kitchen. Ai Server answers from menu items that exist.
 
 This file is the index. It is read by every agent host (Claude Code via `CLAUDE.md`, Cursor via `.cursor/rules/agents.mdc`). Everything it links is law for work done in this repository. `AGENTS.md` and `docs/conventions/index.md` list the same guides; a change to one updates the other in the same session.
 
@@ -20,7 +20,7 @@ This file is the index. It is read by every agent host (Claude Code via `CLAUDE.
 | A placed order and its lines | `apps/orders/` |
 | The staff board and sign-in | `apps/staff/` |
 | The model client | `apps/ai/` |
-| Settings, the production process, this harness | `restora/`, `docs/` |
+| Settings, the production process, this harness | `resto/`, `docs/` |
 
 Read `docs/conventions/architecture.md` before adding a module. Queries and rules belong in that app's `services/` package. Views call it and do not query the database.
 
